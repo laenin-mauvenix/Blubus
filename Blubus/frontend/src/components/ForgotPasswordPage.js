@@ -1,158 +1,379 @@
-// src/components/ForgotPasswordPage.js
-import React, { useMemo, useState, useEffect } from 'react';
-//import axios from 'axios';
+
+import React, { useMemo, useState, useEffect } from "react";
 import api from "../api/axios";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
+import LoginBackground2 from "../assets/LoginBackground2.jpg";
+
+const COLORS = {
+  navy: "#123665",
+  dark: "#0b2547",
+  blue: "#19477f",
+  pale: "#f3f7fc",
+  border: "#dce6f2",
+  muted: "#687d98",
+  white: "#ffffff",
+};
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState('');
-  const [msg, setMsg] = useState('');
+  const [email, setEmail] = useState("");
+  const [msg, setMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+
   const [isMobile, setIsMobile] = useState(
-    typeof window !== 'undefined' ? window.innerWidth <= 480 : false
+    typeof window !== "undefined"
+      ? window.innerWidth <= 480
+      : false
   );
+
   const navigate = useNavigate();
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth <= 480);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+    const onResize = () =>
+      setIsMobile(window.innerWidth <= 480);
+
+    window.addEventListener("resize", onResize, {
+      passive: true,
+    });
+
+    return () =>
+      window.removeEventListener("resize", onResize);
   }, []);
 
-  //const API_BASE_URL = '';
-
+  // Existing API functionality - unchanged
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMsg('');
+
+    setMsg("");
     setIsSuccess(false);
+
     if (!email) {
-      setMsg('Please enter your email.');
+      setMsg("Please enter your email.");
       return;
     }
+
     setLoading(true);
+
     try {
-      const { data } = await api.post("/password/forgot", { email });
-      setMsg(data?.message || 'If the email exists, a reset link has been sent. Please check your inbox.');
+      const { data } = await api.post(
+        "/password/forgot",
+        { email }
+      );
+
+      setMsg(
+        data?.message ||
+          "If the email exists, a reset link has been sent. Please check your inbox."
+      );
+
       setIsSuccess(true);
     } catch (err) {
-      const serverMsg = err?.response?.data?.message;
+      const serverMsg =
+        err?.response?.data?.message;
+
       if (err?.response?.status === 404) {
-        setMsg(serverMsg || 'Email is not registered, please check.');
+        setMsg(
+          serverMsg ||
+            "Email is not registered, please check."
+        );
       } else {
-        setMsg(serverMsg || 'Something went wrong. Please try again.');
+        setMsg(
+          serverMsg ||
+            "Something went wrong. Please try again."
+        );
       }
+
       setIsSuccess(false);
     } finally {
       setLoading(false);
     }
   };
 
-  // ===== Styles =====
   const styles = {
     shell: {
-      minHeight: '100vh',
-      background: '#dbeeff',
-      padding: isMobile ? 12 : 24,
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-      overflowX: 'hidden',
-      overflowY: 'auto',
-      touchAction: 'auto'
+      minHeight: "100vh",
+      width: "100%",
+      padding: isMobile ? "24px 14px" : "40px 24px",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundImage: `
+        linear-gradient(
+          110deg,
+          rgba(11,37,71,0.94) 0%,
+          rgba(18,54,101,0.88) 55%,
+          rgba(17,46,80,0.82) 100%
+        ),
+        url(${LoginBackground2})
+      `,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+      backgroundAttachment: isMobile
+        ? "scroll"
+        : "fixed",
+      overflowX: "hidden",
+      overflowY: "auto",
+      touchAction: "auto",
+      boxSizing: "border-box",
+      fontFamily: "'Segoe UI', Arial, sans-serif",
     },
-    canvas: {
-      width: '100%',
-      maxWidth: 500,
-      margin: '8vh auto 0'
-    },
-    card: {
 
-      border: '1px solid #e7eef6',
-      borderRadius: 10,
-      boxShadow: '0 6px 18px rgba(0,0,0,0.06)',
-      padding: isMobile ? 16 : 24,
-      display: 'grid',
-      gap: 16
+    canvas: {
+      width: "100%",
+      maxWidth: 470,
+      margin: "0 auto",
     },
-    h3: {
-      textAlign: 'center',
+
+    brand: {
+      textAlign: "center",
+      marginBottom: 26,
+    },
+
+    brandLabel: {
+      fontSize: 13,
+      fontWeight: 800,
+      letterSpacing: "3px",
+      color: "#c8dff8",
       marginBottom: 10,
-      fontSize: isMobile ? 18 : 22,
-      color: '#0b3a7a'
     },
+
+    brandTitle: {
+      color: COLORS.white,
+      fontSize: isMobile ? 34 : 42,
+      fontWeight: 800,
+      margin: 0,
+      letterSpacing: "-1px",
+    },
+
+    brandSubtitle: {
+      color: "#e0eaf5",
+      fontSize: 14,
+      marginTop: 10,
+      lineHeight: 1.6,
+    },
+
+    card: {
+      background: COLORS.white,
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: 18,
+      boxShadow:
+        "0 18px 45px rgba(0,0,0,0.22)",
+      padding: isMobile ? "28px 20px" : "38px 36px",
+    },
+
+    heading: {
+      color: COLORS.navy,
+      textAlign: "center",
+      fontSize: isMobile ? 23 : 27,
+      fontWeight: 800,
+      margin: "0 0 10px",
+      letterSpacing: "-0.5px",
+    },
+
+    description: {
+      textAlign: "center",
+      fontSize: 13.5,
+      color: COLORS.muted,
+      lineHeight: 1.7,
+      margin: "0 0 28px",
+    },
+
+    form: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 12,
+    },
+
     label: {
-      fontWeight: 600,
-      fontSize: isMobile ? 13 : 14
+      color: COLORS.dark,
+      fontSize: 13,
+      fontWeight: 700,
+      marginBottom: 2,
     },
+
     input: {
-      width: '80%',
-      margin: '0 auto',
-      padding: isMobile ? '8px 10px' : '10px 12px',
-      border: '1px solid #cbd5e1',
-      borderRadius: 8,
-      fontSize: isMobile ? 13.5 : 14.5,
-      background: '#fff'
+      width: "100%",
+      padding: "13px 15px",
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: 9,
+      fontSize: 14,
+      color: COLORS.dark,
+      background: "#ffffff",
+      outline: "none",
+      boxSizing: "border-box",
     },
+
     msg: {
-      color: isSuccess ? '#065f46' : '#b91c1c',
-      fontSize: isMobile ? 13 : 14,
-      textAlign: 'center'
+      color: isSuccess ? "#166534" : "#b91c1c",
+      background: isSuccess
+        ? "#f0fdf4"
+        : "#fef2f2",
+      border: isSuccess
+        ? "1px solid #bbf7d0"
+        : "1px solid #fecaca",
+      padding: "12px 14px",
+      borderRadius: 9,
+      fontSize: 13,
+      lineHeight: 1.6,
+      textAlign: "center",
+      marginTop: 4,
     },
+
     btnRow: {
-      display: 'flex',
-      justifyContent: 'center',
-      gap: isMobile ? 8 : 12,
-      marginTop: 6
+      display: "flex",
+      flexDirection: "column",
+      gap: 12,
+      marginTop: 12,
     },
+
     btn: {
-      background: '#0b73ff',
-      color: '#fff',
-      border: 'none',
-      padding: isMobile ? '8px 14px' : '9px 16px',
-      borderRadius: 8,
-      cursor: 'pointer',
-      fontSize: isMobile ? 13 : 14
+      width: "100%",
+      background: COLORS.navy,
+      color: COLORS.white,
+      border: "none",
+      padding: "13px 18px",
+      borderRadius: 9,
+      cursor: loading ? "not-allowed" : "pointer",
+      fontSize: 14,
+      fontWeight: 700,
+      opacity: loading ? 0.7 : 1,
+      boxShadow:
+        "0 5px 14px rgba(18,54,101,0.22)",
     },
+
     backBtn: {
-      background: '#6c757d',
-      color: '#fff',
-      border: 'none',
-      padding: isMobile ? '8px 14px' : '9px 16px',
-      borderRadius: 8,
-      cursor: 'pointer',
-      fontSize: isMobile ? 13 : 14
-    }
+      width: "100%",
+      background: "#f3f7fc",
+      color: COLORS.navy,
+      border: `1px solid ${COLORS.border}`,
+      padding: "12px 18px",
+      borderRadius: 9,
+      cursor: "pointer",
+      fontSize: 14,
+      fontWeight: 700,
+    },
+
+    footer: {
+      textAlign: "center",
+      color: "#dce8f7",
+      fontSize: 12,
+      marginTop: 26,
+    },
   };
 
   return (
-    <div style={styles.shell}>
-      <div style={styles.canvas}>
-        <div style={styles.card}>
-          <h3 style={styles.h3}>Forgot Password</h3>
+    <div style={styles.shell} className="forgot-page">
+      <style>{`
+        .forgot-page * {
+          box-sizing: border-box;
+        }
 
-          <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
-            <label htmlFor="email" style={styles.label}>Email</label>
+        .forgot-input:focus {
+          border-color: #19477f !important;
+          box-shadow: 0 0 0 3px rgba(25,71,127,0.12);
+        }
+
+        .forgot-submit:hover:not(:disabled) {
+          background: #19477f !important;
+          transform: translateY(-1px);
+        }
+
+        .forgot-back:hover {
+          background: #e7eef8 !important;
+        }
+
+        .forgot-submit,
+        .forgot-back {
+          transition: all 0.2s ease;
+        }
+      `}</style>
+
+      <div style={styles.canvas}>
+        {/* BluBus branding */}
+        <div style={styles.brand}>
+          <div style={styles.brandLabel}>
+            WELCOME TO
+          </div>
+
+          <h1 style={styles.brandTitle}>
+            BluBus
+          </h1>
+
+          <div style={styles.brandSubtitle}>
+            Your journey, our priority.
+          </div>
+        </div>
+
+        {/* Forgot password card */}
+        <div style={styles.card}>
+          <h2 style={styles.heading}>
+            Forgot Password?
+          </h2>
+
+          <p style={styles.description}>
+            Enter your registered email address
+            and we'll send you a link to reset
+            your password.
+          </p>
+
+          <form
+            onSubmit={handleSubmit}
+            style={styles.form}
+          >
+            <label
+              htmlFor="email"
+              style={styles.label}
+            >
+              Email Address
+            </label>
+
             <input
               id="email"
+              className="forgot-input"
               type="email"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) =>
+                setEmail(e.target.value)
+              }
               style={styles.input}
               placeholder="you@example.com"
             />
 
-            {msg ? <div style={styles.msg}>{msg}</div> : null}
+            {/* Existing success/error message */}
+            {msg ? (
+              <div style={styles.msg}>
+                {msg}
+              </div>
+            ) : null}
 
             <div style={styles.btnRow}>
-              <button type="submit" disabled={loading} style={{ ...styles.btn, opacity: loading ? 0.7 : 1 }}>
-                {loading ? 'Sending…' : 'Send reset link'}
+              {/* Existing submit action */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="forgot-submit"
+                style={styles.btn}
+              >
+                {loading
+                  ? "Sending…"
+                  : "Send Reset Link"}
               </button>
-              <button type="button" onClick={() => navigate('/')} style={styles.backBtn}>
+
+              {/* Existing navigation */}
+              <button
+                type="button"
+                className="forgot-back"
+                onClick={() => navigate("/")}
+                style={styles.backBtn}
+              >
                 Back to Login
               </button>
             </div>
           </form>
+        </div>
+
+        <div style={styles.footer}>
+          © BluBus · Travel made simple
         </div>
       </div>
     </div>

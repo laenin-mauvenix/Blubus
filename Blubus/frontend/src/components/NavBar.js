@@ -31,6 +31,10 @@ export default function NavBar({ user }) {
       overflowX: "auto",
       overflowY: "auto",
       touchAction: "pan-x pan-y",
+	  
+	  position: "sticky",
+	  top: 0,
+	  zIndex: 1000,
     },
     // Fixed-width canvas to keep pixel-perfect layout consistent with pages using the same width
     canvas: {
@@ -105,14 +109,20 @@ export default function NavBar({ user }) {
           <NavLink to="/change-password" style={linkStyle}>
             Change Password
           </NavLink>
+		  <NavLink to="/e-commerce" style={linkStyle}>
+            Shop 
+          </NavLink>
 
           {user?.user_role === "Agent" && (
             <>
-              <NavLink to="/add-user" style={linkStyle}>
+              <NavLink to="/add-user" style={linkStyle}> 
                 Add User
               </NavLink>
               <NavLink to="/add-trip" style={linkStyle}>
                 Add Trip
+              </NavLink>
+			  <NavLink to="/users" style={linkStyle}>
+                Users
               </NavLink>
             </>
           )}

@@ -36,6 +36,8 @@ import ChangePasswordPage from './components/ChangePasswordPage';
 
 import UserDetailsPage from "./components/UserDetailsPage";	
 
+import SmsOtpLoginPage from './components/SmsOtpLoginPage'; 
+
 import './App.css';
 
 function App() {
@@ -46,6 +48,7 @@ function App() {
         <Route path="/" element={<LoginSelect />} />
         <Route path="/login" element={<LoginPage />} />
 		<Route path="/otp-login" element={<OtpLoginPage />} />
+		<Route path="/sms-otp-login" element={<SmsOtpLoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />

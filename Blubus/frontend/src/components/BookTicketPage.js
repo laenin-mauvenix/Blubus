@@ -1,23 +1,16 @@
-// src/components/BookTicketPage.js
-import React, { useState, useEffect } from 'react';
-//import axios from 'axios';
+
+import React, { useState, useEffect } from "react";
 import api from "../api/axios";
-import { useNavigate } from 'react-router-dom';
-import SeatLayout from './SeatLayout';
+import { useNavigate } from "react-router-dom";
+import SeatLayout from "./SeatLayout";
 
-const CANVAS_WIDTH = 1440; // fixed canvas so small screens/zoom use scrollbars
-
-// column widths add up to ~1,230px; remaining space is padding/margins
-const COL_WIDTHS = {
-  select: 80,
-  serviceNo: 120,
-  serviceType: 160,
-  acCoach: 100,
-  depDate: 140,
-  depTime: 140,
-  totalSeats: 120,
-  availSeats: 140,
-  price: 100,
+const COLORS = {
+  navy: "#123665",
+  dark: "#0b2547",
+  blue: "#19477f",
+  pale: "#f3f7fc",
+  border: "#dce6f2",
+  muted: "#687d98",
 };
 
 const parseAsISTWallClock = (value) => {
@@ -25,18 +18,14 @@ const parseAsISTWallClock = (value) => {
 
   let s = String(value);
 
-  // If backend sends ISO with Z (UTC), treat it as IST wall-clock by removing Z
-  // and forcing +05:30 offset.
-  if (s.endsWith('Z')) {
-    s = s.replace('Z', ''); // remove UTC marker
+  if (s.endsWith("Z")) {
+    s = s.replace("Z", "");
   }
 
-  // Normalize "YYYY-MM-DD HH:mm:ss" -> "YYYY-MM-DDTHH:mm:ss"
-  s = s.replace(' ', 'T');
+  s = s.replace(" ", "T");
 
-  // If string has no timezone offset, force IST
   if (!/[+-]\d{2}:\d{2}$/.test(s)) {
-    s += '+05:30';
+    s += "+05:30";
   }
 
   const d = new Date(s);
@@ -45,218 +34,464 @@ const parseAsISTWallClock = (value) => {
 
 const formatISTDate = (value) => {
   const d = parseAsISTWallClock(value);
-  if (!d) return '';
-  // YYYY-MM-DD
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
+  if (!d) return "";
+
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(d);
 };
 
 const formatISTTime = (value) => {
   const d = parseAsISTWallClock(value);
-  if (!d) return '';
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
+  if (!d) return "";
+
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
     hour12: true,
   }).format(d);
 };
 
 function BookTicketPage() {
   const [cities, setCities] = useState([]);
-  const [formData, setFormData] = useState({ source: '', destination: '', travelDate: '' });
+
+  const [formData, setFormData] = useState({
+    source: "",
+    destination: "",
+    travelDate: "",
+  });
+
   const [trips, setTrips] = useState([]);
   const [selectedTripIndex, setSelectedTripIndex] = useState(null);
   const [showLayout, setShowLayout] = useState(false);
   const [selectedSeats, setSelectedSeats] = useState([]);
+
   const navigate = useNavigate();
 
-  //const API_BASE_URL = `http://${window.location.hostname}:5000`;
-  //const API_BASE_URL = '';
+  const [sourceQuery, setSourceQuery] = useState("");
+  const [destinationQuery, setDestinationQuery] = useState("");
 
-  // === ADDED: type-ahead dropdown state (only for source/destination) ===
-  const [sourceQuery, setSourceQuery] = useState('');
-  const [destinationQuery, setDestinationQuery] = useState('');
   const [showSourceDropdown, setShowSourceDropdown] = useState(false);
-  const [showDestinationDropdown, setShowDestinationDropdown] = useState(false);
+  const [showDestinationDropdown, setShowDestinationDropdown] =
+    useState(false);
 
+  // Existing API call - unchanged
   useEffect(() => {
     const fetchCities = async () => {
       try {
-        //const response = await axios.get(`${API_BASE_URL}/api/fetchTrips/cities`);
         const response = await api.get("/fetchTrips/cities");
         setCities(response.data);
       } catch (error) {
-        console.error('Error fetching cities:', error);
+        console.error("Error fetching cities:", error);
       }
     };
+
     fetchCities();
   }, []);
 
-  // === ADDED: keep typed query in sync if formData changes (e.g., back/restore) ===
   useEffect(() => {
-    if (formData.source && sourceQuery !== formData.source) setSourceQuery(formData.source);
+    if (formData.source && sourceQuery !== formData.source) {
+      setSourceQuery(formData.source);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.source]);
 
   useEffect(() => {
-    if (formData.destination && destinationQuery !== formData.destination) setDestinationQuery(formData.destination);
+    if (
+      formData.destination &&
+      destinationQuery !== formData.destination
+    ) {
+      setDestinationQuery(formData.destination);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.destination]);
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleChange = (e) =>
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
 
+  // Existing search API call - unchanged
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
-      const response = await api.post("/fetchTrips/search", formData);
+      const response = await api.post(
+        "/fetchTrips/search",
+        formData
+      );
+
       setTrips(response.data);
       setSelectedTripIndex(null);
       setShowLayout(false);
       setSelectedSeats([]);
     } catch (error) {
-      console.error('Error searching trips:', error);
+      console.error("Error searching trips:", error);
     }
   };
 
+  // Existing booking navigation - unchanged
   const handleProceed = (tripId, seats) => {
     const trip = trips.find((t) => t.trip_id === tripId);
+
     if (!trip) return;
+
     if (!seats || seats.length === 0) {
-      alert('Please select at least one seat.');
+      alert("Please select at least one seat.");
       return;
     }
-    const user = JSON.parse(sessionStorage.getItem('user') || 'null');
-    navigate('/passenger-details', { state: { trip, selectedSeats: seats, user } });
+
+    const user = JSON.parse(
+      sessionStorage.getItem("user") || "null"
+    );
+
+    navigate("/passenger-details", {
+      state: {
+        trip,
+        selectedSeats: seats,
+        user,
+      },
+    });
   };
 
-  const thStyle = (w) => ({
-    width: w,
-    maxWidth: w,
-    minWidth: w,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    padding: '12px 16px',
-    textAlign: 'left',
-  });
-
-  const tdStyle = (w) => ({
-    width: w,
-    maxWidth: w,
-    minWidth: w,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    padding: '14px 20px',
-  });
-
-  // === ADDED: starts-with filtering (case-insensitive) ===
   const filteredSourceCities = cities.filter((c) =>
-    (c.city_name || '').toLowerCase().startsWith((sourceQuery || '').toLowerCase())
+    (c.city_name || "")
+      .toLowerCase()
+      .startsWith((sourceQuery || "").toLowerCase())
   );
 
   const filteredDestinationCities = cities.filter((c) =>
-    (c.city_name || '').toLowerCase().startsWith((destinationQuery || '').toLowerCase())
+    (c.city_name || "")
+      .toLowerCase()
+      .startsWith((destinationQuery || "").toLowerCase())
   );
 
-  // === ADDED: common style (kept identical to your <select> styles) ===
-  const dropdownControlStyle = {
-    height: '40px',
-    padding: '0 10px',
-    borderRadius: '8px',
-    border: '1px solid #ccc',
-    fontSize: '14px',
+  const styles = {
+    page: {
+      minHeight: "100vh",
+      background: COLORS.pale,
+      fontFamily: "'Segoe UI', Arial, sans-serif",
+      color: COLORS.dark,
+      overflowX: "auto",
+      touchAction: "auto",
+    },
+
+    header: {
+      background: "#ffffff",
+      borderBottom: `1px solid ${COLORS.border}`,
+      padding: "20px 6%",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 16,
+    },
+
+    brand: {
+      color: COLORS.navy,
+      fontSize: 31,
+      fontWeight: 800,
+      letterSpacing: "-1.5px",
+    },
+
+    tagline: {
+      fontSize: 14,
+      color: COLORS.muted,
+    },
+
+    hero: {
+      background:
+        "linear-gradient(110deg, #102c50 0%, #21476f 65%, #355879 100%)",
+      padding: "62px 24px 115px",
+      textAlign: "center",
+      color: "#ffffff",
+    },
+
+    eyebrow: {
+      fontSize: 12,
+      fontWeight: 800,
+      letterSpacing: "2.5px",
+      color: "#c8d8eb",
+      marginBottom: 14,
+    },
+
+    heroTitle: {
+      margin: "0 0 14px",
+      fontSize: "clamp(30px, 4vw, 46px)",
+      fontWeight: 800,
+      letterSpacing: "-1px",
+    },
+
+    heroText: {
+      margin: 0,
+      fontSize: 16,
+      lineHeight: 1.8,
+      color: "#dce7f4",
+    },
+
+    container: {
+      maxWidth: 1370,
+      margin: "-65px auto 0",
+      padding: "0 24px 65px",
+      position: "relative",
+    },
+
+    searchCard: {
+      background: "#ffffff",
+      borderRadius: 20,
+      padding: "32px",
+      border: `1px solid ${COLORS.border}`,
+      boxShadow: "0 18px 55px rgba(14, 39, 73, 0.13)",
+    },
+
+    sectionTitle: {
+      fontSize: 23,
+      fontWeight: 800,
+      color: COLORS.dark,
+      margin: "0 0 7px",
+    },
+
+    sectionText: {
+      fontSize: 14,
+      color: COLORS.muted,
+      margin: "0 0 28px",
+    },
+
+    form: {
+      display: "flex",
+      flexWrap: "wrap",
+      alignItems: "flex-end",
+      gap: 16,
+    },
+
+    field: {
+      flex: "1 1 220px",
+      minWidth: 190,
+      position: "relative",
+    },
+
+    label: {
+      display: "block",
+      fontSize: 13,
+      fontWeight: 700,
+      marginBottom: 10,
+      color: COLORS.dark,
+    },
+
+    input: {
+      width: "100%",
+      height: 52,
+      boxSizing: "border-box",
+      borderRadius: 10,
+      border: `1px solid ${COLORS.border}`,
+      background: "#f9fbfe",
+      color: COLORS.dark,
+      padding: "0 15px",
+      fontSize: 15,
+      outlineColor: COLORS.blue,
+      fontFamily: "inherit",
+    },
+
+    button: {
+      height: 52,
+      padding: "0 32px",
+      borderRadius: 10,
+      border: "none",
+      background: COLORS.blue,
+      color: "#ffffff",
+      fontWeight: 700,
+      fontSize: 15,
+      cursor: "pointer",
+      boxShadow: "0 8px 20px rgba(25, 71, 127, 0.16)",
+    },
+
+    dropdown: {
+      position: "absolute",
+      top: "100%",
+      left: 0,
+      right: 0,
+      marginTop: 5,
+      background: "#ffffff",
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: 10,
+      maxHeight: 220,
+      overflowY: "auto",
+      zIndex: 999,
+      boxShadow: "0 12px 28px rgba(10, 35, 70, 0.14)",
+    },
+
+    dropdownItem: {
+      padding: "12px 15px",
+      cursor: "pointer",
+      borderBottom: "1px solid #edf1f7",
+      fontSize: 14,
+    },
+
+    resultsHeading: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+      flexWrap: "wrap",
+      margin: "36px 0 18px",
+    },
+
+    resultsCard: {
+      background: "#ffffff",
+      borderRadius: 16,
+      border: `1px solid ${COLORS.border}`,
+      boxShadow: "0 8px 30px rgba(20, 50, 85, 0.05)",
+      overflowX: "auto",
+    },
+
+    table: {
+      width: "100%",
+      minWidth: 1190,
+      borderCollapse: "collapse",
+      textAlign: "left",
+    },
+
+    th: {
+      background: COLORS.navy,
+      color: "#ffffff",
+      padding: "18px 15px",
+      fontSize: 13,
+      fontWeight: 700,
+      whiteSpace: "nowrap",
+    },
+
+    td: {
+      padding: "19px 15px",
+      fontSize: 14,
+      borderBottom: "1px solid #e8eef6",
+      whiteSpace: "nowrap",
+      color: COLORS.dark,
+    },
+
+    details: {
+      padding: 24,
+      background: "#f4f8fd",
+      borderBottom: `1px solid ${COLORS.border}`,
+    },
+
+    detailsGrid: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 24,
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+
+    detailText: {
+      fontSize: 13,
+      color: COLORS.muted,
+      lineHeight: 1.8,
+    },
+
+    emptyCard: {
+      background: "#ffffff",
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: 16,
+      padding: "52px 20px",
+      textAlign: "center",
+      marginTop: 30,
+    },
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#f0f9ff',
-        padding: 24,
-        overflowX: 'auto',
-        overflowY: 'auto',
-        touchAction: 'auto', // allow pinch-zoom & gestures
-      }}
-    >
-      {/* Fixed-width canvas: preserves your pixel-perfect layout */}
-      <div style={{ width: CANVAS_WIDTH, margin: '0 auto' }}>
-        {/* ==== CENTERED HERO BLOCK ==== */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center', // << center horizontally
-            gap: 12,
-            margin: '0 auto 20px auto',
-          }}
-        >
-          <h2 style={{ margin: 0, textAlign: 'center' }}>Book Your Ticket</h2>
+    <div style={styles.page}>
+      {/* HEADER */}
+      <header style={styles.header}>
+        <div style={styles.brand}>BluBus</div>
+        <div style={styles.tagline}>
+          Your journey, our priority
+        </div>
+      </header>
 
-          <form
-            onSubmit={handleSubmit}
-            style={{
-              display: 'inline-flex', // keeps the row tight
-              alignItems: 'center',
-              justifyContent: 'center', // << center the controls row
-              gap: 15,
-            }}
-          >
-            {/* ===== CHANGED ONLY THIS CONTROL: Source (type-ahead dropdown) ===== */}
-            <div style={{ position: 'relative' }}>
+      {/* HERO */}
+      <section style={styles.hero}>
+        <div style={styles.eyebrow}>
+          WELCOME TO BLUBUS
+        </div>
+
+        <h1 style={styles.heroTitle}>
+          Your next journey starts here.
+        </h1>
+
+        <p style={styles.heroText}>
+          Find your route, choose your bus, and book your
+          tickets with confidence.
+        </p>
+      </section>
+
+      <main style={styles.container}>
+        {/* SEARCH PANEL */}
+        <div style={styles.searchCard}>
+          <h2 style={styles.sectionTitle}>
+            Find your bus
+          </h2>
+
+          <p style={styles.sectionText}>
+            Enter your journey details to explore
+            available buses.
+          </p>
+
+          <form onSubmit={handleSubmit} style={styles.form}>
+            {/* SOURCE */}
+            <div style={styles.field}>
+              <label style={styles.label}>
+                From
+              </label>
+
               <input
                 name="source"
                 value={sourceQuery}
                 onChange={(e) => {
                   const v = e.target.value;
                   setSourceQuery(v);
-                  setFormData({ ...formData, source: v }); // keep existing submit behavior
+                  setFormData({
+                    ...formData,
+                    source: v,
+                  });
                   setShowSourceDropdown(true);
                 }}
-                onFocus={() => setShowSourceDropdown(true)}
+                onFocus={() =>
+                  setShowSourceDropdown(true)
+                }
                 onBlur={() => {
-                  // small delay so click on list item works before blur hides it
-                  setTimeout(() => setShowSourceDropdown(false), 120);
+                  setTimeout(
+                    () => setShowSourceDropdown(false),
+                    120
+                  );
                 }}
                 required
-                placeholder="Select Source"
-                style={dropdownControlStyle}
+                placeholder="Select departure city"
+                style={styles.input}
               />
 
               {showSourceDropdown && sourceQuery && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 42,
-                    left: 0,
-                    right: 0,
-                    background: '#fff',
-                    border: '1px solid #ccc',
-                    borderRadius: 8,
-                    maxHeight: 220,
-                    overflowY: 'auto',
-                    zIndex: 999,
-                  }}
-                >
+                <div style={styles.dropdown}>
                   {filteredSourceCities.length === 0 ? (
-                    <div style={{ padding: '8px 10px' }}>No matches</div>
+                    <div style={styles.dropdownItem}>
+                      No matches
+                    </div>
                   ) : (
                     filteredSourceCities.map((c, idx) => (
                       <div
                         key={idx}
                         onMouseDown={(e) => {
-                          // prevents input blur from firing before selection
                           e.preventDefault();
                         }}
                         onClick={() => {
                           setSourceQuery(c.city_name);
-                          setFormData({ ...formData, source: c.city_name });
+                          setFormData({
+                            ...formData,
+                            source: c.city_name,
+                          });
                           setShowSourceDropdown(false);
                         }}
-                        style={{
-                          padding: '8px 10px',
-                          cursor: 'pointer',
-                        }}
+                        style={styles.dropdownItem}
                       >
                         {c.city_name}
                       </div>
@@ -266,143 +501,210 @@ function BookTicketPage() {
               )}
             </div>
 
-            {/* ===== CHANGED ONLY THIS CONTROL: Destination (type-ahead dropdown) ===== */}
-            <div style={{ position: 'relative' }}>
+            {/* DESTINATION */}
+            <div style={styles.field}>
+              <label style={styles.label}>
+                To
+              </label>
+
               <input
                 name="destination"
                 value={destinationQuery}
                 onChange={(e) => {
                   const v = e.target.value;
                   setDestinationQuery(v);
-                  setFormData({ ...formData, destination: v }); // keep existing submit behavior
+                  setFormData({
+                    ...formData,
+                    destination: v,
+                  });
                   setShowDestinationDropdown(true);
                 }}
-                onFocus={() => setShowDestinationDropdown(true)}
+                onFocus={() =>
+                  setShowDestinationDropdown(true)
+                }
                 onBlur={() => {
-                  setTimeout(() => setShowDestinationDropdown(false), 120);
+                  setTimeout(
+                    () => setShowDestinationDropdown(false),
+                    120
+                  );
                 }}
                 required
-                placeholder="Select Destination"
-                style={dropdownControlStyle}
+                placeholder="Select destination city"
+                style={styles.input}
               />
 
-              {showDestinationDropdown && destinationQuery && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 42,
-                    left: 0,
-                    right: 0,
-                    background: '#fff',
-                    border: '1px solid #ccc',
-                    borderRadius: 8,
-                    maxHeight: 220,
-                    overflowY: 'auto',
-                    zIndex: 999,
-                  }}
-                >
-                  {filteredDestinationCities.length === 0 ? (
-                    <div style={{ padding: '8px 10px' }}>No matches</div>
-                  ) : (
-                    filteredDestinationCities.map((c, idx) => (
-                      <div
-                        key={idx}
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                        }}
-                        onClick={() => {
-                          setDestinationQuery(c.city_name);
-                          setFormData({ ...formData, destination: c.city_name });
-                          setShowDestinationDropdown(false);
-                        }}
-                        style={{
-                          padding: '8px 10px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {c.city_name}
+              {showDestinationDropdown &&
+                destinationQuery && (
+                  <div style={styles.dropdown}>
+                    {filteredDestinationCities.length ===
+                    0 ? (
+                      <div style={styles.dropdownItem}>
+                        No matches
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
+                    ) : (
+                      filteredDestinationCities.map(
+                        (c, idx) => (
+                          <div
+                            key={idx}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                            }}
+                            onClick={() => {
+                              setDestinationQuery(
+                                c.city_name
+                              );
+                              setFormData({
+                                ...formData,
+                                destination: c.city_name,
+                              });
+                              setShowDestinationDropdown(
+                                false
+                              );
+                            }}
+                            style={styles.dropdownItem}
+                          >
+                            {c.city_name}
+                          </div>
+                        )
+                      )
+                    )}
+                  </div>
+                )}
             </div>
 
-            <input
-              type="date"
-              name="travelDate"
-              value={formData.travelDate}
-              onChange={handleChange}
-              required
-              min={new Date().toISOString().split('T')[0]}
-              style={{
-                height: '40px', // increase height
-                padding: '0 10px', // add horizontal padding
-                borderRadius: '8px', // rounded corners
-                border: '1px solid #ccc',
-                fontSize: '14px', // make text slightly larger
-              }}
-            />
+            {/* DATE */}
+            <div style={styles.field}>
+              <label style={styles.label}>
+                Date of journey
+              </label>
 
+              <input
+                type="date"
+                name="travelDate"
+                value={formData.travelDate}
+                onChange={handleChange}
+                required
+                min={
+                  new Date()
+                    .toISOString()
+                    .split("T")[0]
+                }
+                style={styles.input}
+              />
+            </div>
+
+            {/* SEARCH BUTTON */}
             <button
               type="submit"
-              style={{
-                backgroundColor: '#007BFF',
-                color: 'white',
-                border: 'none',
-                padding: '10px 20px',
-                borderRadius: 5,
-                cursor: 'pointer',
-              }}
+              style={styles.button}
             >
-              Search
+              Search Buses
             </button>
           </form>
+        </div>
 
-          {/* Center the "no results" text under the form */}
-          {trips.length === 0 && (
-            <div style={{ textAlign: 'center', width: '100%' }}>
-              No trips found for the selected criteria.
+        {/* RESULTS */}
+        <div style={styles.resultsHeading}>
+          <div>
+            <h2
+              style={{
+                ...styles.sectionTitle,
+                marginBottom: 4,
+              }}
+            >
+              Available buses
+            </h2>
+
+            <div
+              style={{
+                color: COLORS.muted,
+                fontSize: 14,
+              }}
+            >
+              Explore available services for your journey
+            </div>
+          </div>
+
+          {trips.length > 0 && (
+            <div
+              style={{
+                background: "#e6effa",
+                color: COLORS.navy,
+                borderRadius: 30,
+                padding: "10px 18px",
+                fontSize: 13,
+                fontWeight: 700,
+              }}
+            >
+              {trips.length} services found
             </div>
           )}
         </div>
 
-        {/* ==== RESULTS TABLE ==== */}
-        {trips.length > 0 && (
-          <div
-            style={{
-              background: 'white',
-              borderRadius: 8,
-              boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
-              overflow: 'hidden', // table edges crisp; scrolling handled by outer wrapper
-            }}
-          >
-            <table
+        {/* EMPTY STATE */}
+        {trips.length === 0 && (
+          <div style={styles.emptyCard}>
+            <div
               style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                tableLayout: 'fixed', // enforce fixed widths
+                fontSize: 40,
+                marginBottom: 14,
               }}
             >
-              <thead style={{ backgroundColor: '#007BFF', color: 'white' }}>
+              🚌
+            </div>
+
+            <h3
+              style={{
+                fontSize: 21,
+                margin: "0 0 10px",
+                color: COLORS.navy,
+              }}
+            >
+              No trips found
+            </h3>
+
+            <p
+              style={{
+                margin: 0,
+                color: COLORS.muted,
+                fontSize: 15,
+              }}
+            >
+              No trips found for the selected criteria.
+            </p>
+          </div>
+        )}
+
+        {/* TRIPS TABLE */}
+        {trips.length > 0 && (
+          <div style={styles.resultsCard}>
+            <table style={styles.table}>
+              <thead>
                 <tr>
-                  <th style={thStyle(COL_WIDTHS.select)}>Select</th>
-                  <th style={thStyle(COL_WIDTHS.serviceNo)}>Service No</th>
-                  <th style={thStyle(COL_WIDTHS.serviceType)}>Service Type</th>
-                  <th style={thStyle(COL_WIDTHS.acCoach)}>AC Coach</th>
-                  <th style={thStyle(COL_WIDTHS.depDate)}>Departure Date</th>
-                  <th style={thStyle(COL_WIDTHS.depTime)}>Departure Time</th>
-                  <th style={thStyle(COL_WIDTHS.totalSeats)}>Total Seats</th>
-                  <th style={thStyle(COL_WIDTHS.availSeats)}>Available Seats</th>
-                  <th style={thStyle(COL_WIDTHS.price)}>Price</th>
+                  <th style={styles.th}>Select</th>
+                  <th style={styles.th}>Service No</th>
+                  <th style={styles.th}>Service Type</th>
+                  <th style={styles.th}>AC Coach</th>
+                  <th style={styles.th}>Departure Date</th>
+                  <th style={styles.th}>Departure Time</th>
+                  <th style={styles.th}>Total Seats</th>
+                  <th style={styles.th}>Available Seats</th>
+                  <th style={styles.th}>Price</th>
                 </tr>
               </thead>
 
               <tbody>
                 {trips.map((trip, index) => (
                   <React.Fragment key={trip.trip_id}>
-                    <tr style={{ borderTop: '1px solid #e9eef6' }}>
-                      <td style={tdStyle(COL_WIDTHS.select)}>
+                    <tr
+                      style={{
+                        background:
+                          selectedTripIndex === index
+                            ? "#eef5fd"
+                            : "#ffffff",
+                      }}
+                    >
+                      <td style={styles.td}>
                         <input
                           type="radio"
                           name="tripSelect"
@@ -411,85 +713,244 @@ function BookTicketPage() {
                             setShowLayout(false);
                             setSelectedSeats([]);
                           }}
+                          style={{
+                            width: 18,
+                            height: 18,
+                            accentColor: COLORS.blue,
+                            cursor: "pointer",
+                          }}
                         />
                       </td>
-                      <td style={tdStyle(COL_WIDTHS.serviceNo)}>{trip.service_no}</td>
-                      <td style={tdStyle(COL_WIDTHS.serviceType)}>{trip.service_type}</td>
-                      <td style={tdStyle(COL_WIDTHS.acCoach)}>{trip.ac_coach}</td>
-                      <td style={tdStyle(COL_WIDTHS.depDate)}>{formatISTDate(trip.departure_time)}</td>
-                      <td style={tdStyle(COL_WIDTHS.depTime)}>{formatISTTime(trip.departure_time)}</td>
-                      <td style={tdStyle(COL_WIDTHS.totalSeats)}>{trip.total_seats}</td>
-                      <td style={tdStyle(COL_WIDTHS.availSeats)}>{trip.available_seats}</td>
-                      <td style={tdStyle(COL_WIDTHS.price)}>{trip.price}</td>
+
+                      <td
+                        style={{
+                          ...styles.td,
+                          fontWeight: 700,
+                          color: COLORS.navy,
+                        }}
+                      >
+                        {trip.service_no}
+                      </td>
+
+                      <td style={styles.td}>
+                        {trip.service_type}
+                      </td>
+
+                      <td style={styles.td}>
+                        {trip.ac_coach}
+                      </td>
+
+                      <td style={styles.td}>
+                        {formatISTDate(
+                          trip.departure_time
+                        )}
+                      </td>
+
+                      <td
+                        style={{
+                          ...styles.td,
+                          fontWeight: 700,
+                        }}
+                      >
+                        {formatISTTime(
+                          trip.departure_time
+                        )}
+                      </td>
+
+                      <td style={styles.td}>
+                        {trip.total_seats}
+                      </td>
+
+                      <td style={styles.td}>
+                        <span
+                          style={{
+                            background: "#eaf7ef",
+                            color: "#227348",
+                            padding: "7px 11px",
+                            borderRadius: 7,
+                            fontWeight: 700,
+                          }}
+                        >
+                          {trip.available_seats}
+                        </span>
+                      </td>
+
+                      <td
+                        style={{
+                          ...styles.td,
+                          fontWeight: 800,
+                          color: COLORS.navy,
+                        }}
+                      >
+                        {trip.price}
+                      </td>
                     </tr>
 
                     {selectedTripIndex === index && (
                       <>
-                        {/* DETAILS ROW */}
+                        {/* TRIP DETAILS */}
                         <tr>
-                          <td colSpan={9} style={{ padding: 0 }}>
-                            <div
-                              style={{
-                                padding: 16,
-                                backgroundColor: '#f0f9f0',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                gap: 12,
-                              }}
-                            >
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 50, height: 30 }}>
-                                <span>
-                                  <strong>Registration Number:</strong> {trip.reg_number}
-                                </span>
-                                <span>
-                                  <strong>Vehicle Make:</strong> {trip.vehicle_make}
-                                </span>
-                                <span>
-                                  <strong>Vehicle Model:</strong> {trip.vehicle_model}
-                                </span>
-                                <span>
-                                  <strong>Arrival Date:</strong> {formatISTDate(trip.arrival_time)}
-                                </span>
-                                <span>
-                                  <strong>Arrival Time:</strong> {formatISTTime(trip.arrival_time)}
-                                </span>
-                              </div>
-
-                              <button
-                                style={{
-                                  backgroundColor: '#007BFF',
-                                  color: 'white',
-                                  border: 'none',
-                                  padding: '10px 20px',
-                                  borderRadius: 5,
-                                  cursor: 'pointer',
-                                }}
-                                onClick={() => setShowLayout((v) => !v)}
+                          <td
+                            colSpan={9}
+                            style={{ padding: 0 }}
+                          >
+                            <div style={styles.details}>
+                              <div
+                                style={styles.detailsGrid}
                               >
-                                {showLayout ? 'Hide Layout' : 'Show Layout'}
-                              </button>
+                                <div>
+                                  <div
+                                    style={{
+                                      fontWeight: 800,
+                                      fontSize: 17,
+                                      marginBottom: 12,
+                                    }}
+                                  >
+                                    Bus information
+                                  </div>
+
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      flexWrap: "wrap",
+                                      gap: "12px 30px",
+                                    }}
+                                  >
+                                    <span
+                                      style={
+                                        styles.detailText
+                                      }
+                                    >
+                                      <strong>
+                                        Registration Number:
+                                      </strong>{" "}
+                                      {trip.reg_number}
+                                    </span>
+
+                                    <span
+                                      style={
+                                        styles.detailText
+                                      }
+                                    >
+                                      <strong>
+                                        Vehicle Make:
+                                      </strong>{" "}
+                                      {trip.vehicle_make}
+                                    </span>
+
+                                    <span
+                                      style={
+                                        styles.detailText
+                                      }
+                                    >
+                                      <strong>
+                                        Vehicle Model:
+                                      </strong>{" "}
+                                      {trip.vehicle_model}
+                                    </span>
+
+                                    <span
+                                      style={
+                                        styles.detailText
+                                      }
+                                    >
+                                      <strong>
+                                        Arrival Date:
+                                      </strong>{" "}
+                                      {formatISTDate(
+                                        trip.arrival_time
+                                      )}
+                                    </span>
+
+                                    <span
+                                      style={
+                                        styles.detailText
+                                      }
+                                    >
+                                      <strong>
+                                        Arrival Time:
+                                      </strong>{" "}
+                                      {formatISTTime(
+                                        trip.arrival_time
+                                      )}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  style={styles.button}
+                                  onClick={() =>
+                                    setShowLayout(
+                                      (v) => !v
+                                    )
+                                  }
+                                >
+                                  {showLayout
+                                    ? "Hide Layout"
+                                    : "Show Layout"}
+                                </button>
+                              </div>
                             </div>
                           </td>
                         </tr>
 
-                        {/* LAYOUT ROW */}
+                        {/* SEAT LAYOUT */}
                         {showLayout && (
                           <tr>
-                            <td colSpan={9} style={{ padding: 16 }}>
-                              <SeatLayout tripId={trip.trip_id} onSeatSelect={(seats) => setSelectedSeats(seats)} />
-                              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                            <td
+                              colSpan={9}
+                              style={{
+                                padding: 28,
+                                background: "#ffffff",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontSize: 20,
+                                  fontWeight: 800,
+                                  color: COLORS.navy,
+                                  marginBottom: 8,
+                                }}
+                              >
+                                Select your seats
+                              </div>
+
+                              <p
+                                style={{
+                                  color: COLORS.muted,
+                                  fontSize: 14,
+                                  marginBottom: 24,
+                                }}
+                              >
+                                Choose your preferred
+                                available seats to
+                                continue booking.
+                              </p>
+
+                              <SeatLayout
+                                tripId={trip.trip_id}
+                                onSeatSelect={(seats) =>
+                                  setSelectedSeats(seats)
+                                }
+                              />
+
+                              <div
+                                style={{
+                                  display: "flex",
+                                  justifyContent: "center",
+                                  marginTop: 28,
+                                }}
+                              >
                                 <button
-                                  style={{
-                                    marginTop: 20,
-                                    backgroundColor: '#007BFF',
-                                    color: 'white',
-                                    border: 'none',
-                                    padding: '10px 20px',
-                                    borderRadius: 5,
-                                    cursor: 'pointer',
-                                  }}
-                                  onClick={() => handleProceed(trip.trip_id, selectedSeats)}
+                                  type="button"
+                                  style={styles.button}
+                                  onClick={() =>
+                                    handleProceed(
+                                      trip.trip_id,
+                                      selectedSeats
+                                    )
+                                  }
                                 >
                                   Proceed to book ticket
                                 </button>
@@ -505,7 +966,7 @@ function BookTicketPage() {
             </table>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,161 +1,229 @@
-// src/components/EditProfilePage.js
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-//import axios from 'axios';
+
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import api from "../api/axios";
+import LoginBackground2 from "../assets/LoginBackground2.jpg";
+
+const COLORS = {
+  navy: "#123665",
+  dark: "#0b2547",
+  blue: "#19477f",
+  pale: "#f3f7fc",
+  border: "#dce6f2",
+  muted: "#687d98",
+  white: "#ffffff",
+};
 
 function EditProfilePage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const user = location.state?.user || JSON.parse(sessionStorage.getItem('user'));
-  
-  const defaultAvatar = '/images/default-avatar.png';
 
-const versionKey = useMemo(
-  () =>
-    user?.last_updated_dttm
-      ? String(user.last_updated_dttm)
-      : String(Date.now()),
-  [user?.last_updated_dttm]
-);
+  const user =
+    location.state?.user ||
+    JSON.parse(sessionStorage.getItem("user"));
 
-const resolvedPhotoUrl = useMemo(() => {
-  const url = user?.photo_url;
+  const defaultAvatar = "/images/default-avatar.png";
 
-  if (!url) {
-    return null;
-  }
+  const versionKey = useMemo(
+    () =>
+      user?.last_updated_dttm
+        ? String(user.last_updated_dttm)
+        : String(Date.now()),
+    [user?.last_updated_dttm]
+  );
 
-  // If database already contains full URL
-  if (/^https?:\/\//i.test(url)) {
-    return url;
-  }
+  const resolvedPhotoUrl = useMemo(() => {
+    const url = user?.photo_url;
 
-  // api.defaults.baseURL = http://localhost:5000/api
-  // We need http://localhost:5000
-  const serverUrl = api.defaults.baseURL.replace(/\/api\/?$/, '');
+    if (!url) {
+      return null;
+    }
 
-  return `${serverUrl}${url}`;
-}, [user?.photo_url]);
+    if (/^https?:\/\//i.test(url)) {
+      return url;
+    }
 
-const srcWithBuster = useMemo(() => {
-  if (!resolvedPhotoUrl) {
-    return defaultAvatar;
-  }
+    const serverUrl =
+      api.defaults.baseURL.replace(/\/api\/?$/, "");
 
-  return `${resolvedPhotoUrl}?v=${encodeURIComponent(versionKey)}`;
-}, [resolvedPhotoUrl, versionKey]);
+    return `${serverUrl}${url}`;
+  }, [user?.photo_url]);
 
-const [imgSrc, setImgSrc] = useState(defaultAvatar);
+  const srcWithBuster = useMemo(() => {
+    if (!resolvedPhotoUrl) {
+      return defaultAvatar;
+    }
 
-useEffect(() => {
-  setImgSrc(srcWithBuster);
-}, [srcWithBuster]);
-  
+    return `${resolvedPhotoUrl}?v=${encodeURIComponent(
+      versionKey
+    )}`;
+  }, [resolvedPhotoUrl, versionKey]);
+
+  const [imgSrc, setImgSrc] =
+    useState(defaultAvatar);
+
+  useEffect(() => {
+    setImgSrc(srcWithBuster);
+  }, [srcWithBuster]);
 
   const initialPreview = useMemo(
-    () => (resolvedPhotoUrl ? `${resolvedPhotoUrl}?v=${encodeURIComponent(versionKey)}` : defaultAvatar),
+    () =>
+      resolvedPhotoUrl
+        ? `${resolvedPhotoUrl}?v=${encodeURIComponent(
+            versionKey
+          )}`
+        : defaultAvatar,
     [resolvedPhotoUrl, versionKey]
   );
 
   const [formData, setFormData] = useState({
-    first_name: '',
-    last_name: '',
-    address: '',
+    first_name: "",
+    last_name: "",
+    address: "",
   });
 
-  const [photoAction, setPhotoAction] = useState('keep'); // 'keep' | 'replace' | 'remove'
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [preview, setPreview] = useState(initialPreview);
+  const [photoAction, setPhotoAction] =
+    useState("keep");
+
+  const [selectedFile, setSelectedFile] =
+    useState(null);
+
+  const [preview, setPreview] =
+    useState(initialPreview);
+
   const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (!user) return;
+
     setFormData({
-      first_name: user.first_name || '',
-      last_name: user.last_name || '',
-      address: user.address || '',
+      first_name: user.first_name || "",
+      last_name: user.last_name || "",
+      address: user.address || "",
     });
+
     setPreview(initialPreview);
   }, [user, initialPreview]);
 
   useEffect(() => {
-    if (!user) navigate('/login');
+    if (!user) navigate("/login");
   }, [user, navigate]);
 
   useEffect(() => {
-    // Revoke blob URL when preview changes or on unmount
     return () => {
-      if (preview?.startsWith('blob:')) {
+      if (preview?.startsWith("blob:")) {
         URL.revokeObjectURL(preview);
       }
     };
   }, [preview]);
 
+  // Existing input handling - unchanged
   const handleChange = (e) =>
-    setFormData((s) => ({ ...s, [e.target.name]: e.target.value }));
+    setFormData((s) => ({
+      ...s,
+      [e.target.name]: e.target.value,
+    }));
 
-  const onPickFile = () => fileInputRef.current?.click();
+  const onPickFile = () =>
+    fileInputRef.current?.click();
 
+  // Existing image validation - unchanged
   const onFileChange = (e) => {
     const file = e.target.files?.[0];
+
     if (!file) return;
 
-    // 3 MB cap and type guard
-    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type) || file.size > 3 * 1024 * 1024) {
-      alert('Please choose a JPG/PNG/WebP up to 3 MB.');
+    if (
+      !/^image\/(png|jpe?g|webp)$/i.test(file.type) ||
+      file.size > 3 * 1024 * 1024
+    ) {
+      alert(
+        "Please choose a JPG/PNG/WebP up to 3 MB."
+      );
       return;
     }
 
     setSelectedFile(file);
-    setPhotoAction('replace');
+    setPhotoAction("replace");
 
     const objUrl = URL.createObjectURL(file);
     setPreview(objUrl);
   };
 
+  // Existing remove photo functionality
   const onRemovePhoto = () => {
     setSelectedFile(null);
-    setPhotoAction('remove');
+    setPhotoAction("remove");
     setPreview(defaultAvatar);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
+  // Existing API and navigation - unchanged
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       const fd = new FormData();
-      fd.append('user_id', user.user_id);
-      fd.append('first_name', formData.first_name ?? '');
-      fd.append('last_name', formData.last_name ?? '');
-      fd.append('address', formData.address ?? '');
-      fd.append('photo_action', photoAction);
-      if (photoAction === 'replace' && selectedFile) {
-        fd.append('photo', selectedFile);
+
+      fd.append("user_id", user.user_id);
+      fd.append(
+        "first_name",
+        formData.first_name ?? ""
+      );
+      fd.append(
+        "last_name",
+        formData.last_name ?? ""
+      );
+      fd.append(
+        "address",
+        formData.address ?? ""
+      );
+      fd.append("photo_action", photoAction);
+
+      if (
+        photoAction === "replace" &&
+        selectedFile
+      ) {
+        fd.append("photo", selectedFile);
       }
 
-      // axios will set multipart boundary automatically
-      const resp = await api.put("/editProfile", fd);
+      const resp = await api.put(
+        "/editProfile",
+        fd
+      );
 
-	  const updatedUser = resp?.data?.user || user;
+      const updatedUser =
+        resp?.data?.user || user;
 
-// Cache-busting so browser loads the new image
-		if (updatedUser.photo_url) {
-			updatedUser.photo_url =
-			`${updatedUser.photo_url}?v=${Date.now()}`;
-		}
+      if (updatedUser.photo_url) {
+        updatedUser.photo_url =
+          `${updatedUser.photo_url}?v=${Date.now()}`;
+      }
 
-// Save updated user in sessionStorage
-		
+      const id = updatedUser.id;
 
-		const id = updatedUser.id;
+      navigate(`/user-details/${id}`);
+    } catch (err) {
+      console.error(
+        "Error in edit profile API:",
+        err.response?.data || err.message
+      );
 
-// Navigate
-		navigate(`/user-details/${id}`);
-	} catch (err) {
-      console.error('Error in edit profile API:', err.response?.data || err.message);
-      alert(err.response?.data?.message || 'Error updating profile');
+      alert(
+        err.response?.data?.message ||
+          "Error updating profile"
+      );
     }
   };
 
@@ -163,182 +231,523 @@ useEffect(() => {
 
   const styles = {
     page: {
-      minHeight: '100vh',
-      backgroundColor: '#f0f8ff',
-      padding: 32,
-      overflowX: 'auto',
-      overflowY: 'auto',
-      touchAction: 'auto',
+      minHeight: "100vh",
+      width: "100%",
+      padding: "0px 0px 75px",
+      backgroundImage: `
+        linear-gradient(
+          110deg,
+          rgba(11,37,71,0.96) 0%,
+          rgba(18,54,101,0.91) 55%,
+          rgba(17,46,80,0.85) 100%
+        ),
+        url(${LoginBackground2})
+      `,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundAttachment: "fixed",
+      backgroundRepeat: "no-repeat",
+      boxSizing: "border-box",
+      fontFamily: "'Segoe UI', Arial, sans-serif",
+      overflowX: "hidden",
+      overflowY: "auto",
+      touchAction: "auto",
     },
+
     container: {
-      width: 1200,
-      margin: '0 auto',
+      width: "100%",
+      maxWidth: 1250,
+      margin: "0 auto",
     },
+
+    hero: {
+      textAlign: "center",
+      marginBottom: 30,
+    },
+
+    eyebrow: {
+      color: "#c9ddf4",
+      fontSize: 12,
+      fontWeight: 800,
+      letterSpacing: "2px",
+      marginBottom: 12,
+    },
+
+    heading: {
+      color: COLORS.white,
+      fontSize: 40,
+      fontWeight: 800,
+      margin: "0 0 10px",
+      letterSpacing: "-1px",
+    },
+
+    subtitle: {
+      color: "#e2eaf5",
+      fontSize: 15,
+      margin: 0,
+      lineHeight: 1.7,
+    },
+
     headerCard: {
-      background: '#ffffff',
-      borderRadius: 12,
-      padding: 24,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 18,
-      boxShadow: '0 6px 18px rgba(17, 38, 146, 0.07)',
-      border: '1px solid #e7eefc',
+      background: COLORS.white,
+      borderRadius: 16,
+      padding: "26px 30px",
+      display: "flex",
+      alignItems: "center",
+      gap: 20,
+      boxShadow:
+        "0 12px 32px rgba(0,0,0,0.14)",
+      border: `1px solid ${COLORS.border}`,
     },
+
     avatar: {
-      width: 96,
-      height: 96,
-      borderRadius: '50%',
-      objectFit: 'cover',
-      border: '2px solid #dde8fb',
-      background: '#fff',
+      width: 92,
+      height: 92,
+      borderRadius: "50%",
+      objectFit: "cover",
+      border: "3px solid #dbe7f6",
+      background: COLORS.white,
       flexShrink: 0,
     },
-    nameBlock: { flex: 1, minWidth: 0 },
-    name: { fontSize: 22, fontWeight: 700, color: '#0f182a', lineHeight: 1.2 },
-    sub: { marginTop: 6, color: '#5b6b86', fontSize: 14 },
+
+    nameBlock: {
+      flex: 1,
+      minWidth: 0,
+    },
+
+    name: {
+      fontSize: 25,
+      fontWeight: 800,
+      color: COLORS.navy,
+      lineHeight: 1.3,
+    },
+
+    sub: {
+      marginTop: 7,
+      color: COLORS.muted,
+      fontSize: 14,
+      overflowWrap: "anywhere",
+    },
+
     saveBtn: {
-      padding: '10px 16px',
-      borderRadius: 8,
-      background: '#1677ff',
-      color: '#fff',
-      border: '1px solid #1677ff',
-      cursor: 'pointer',
-      fontWeight: 600,
-      boxShadow: '0 4px 10px rgba(22,119,255,0.25)',
+      padding: "12px 20px",
+      borderRadius: 9,
+      background: COLORS.navy,
+      color: COLORS.white,
+      border: `1px solid ${COLORS.navy}`,
+      cursor: "pointer",
+      fontWeight: 700,
+      fontSize: 13,
+      boxShadow:
+        "0 5px 14px rgba(18,54,101,0.22)",
+      whiteSpace: "nowrap",
     },
+
     sectionRow: {
-      marginTop: 20,
-      display: 'grid',
-      gridTemplateColumns: '320px 1fr',
-      gap: 20,
-      alignItems: 'stretch',
+      marginTop: 22,
+      display: "grid",
+      gridTemplateColumns:
+        "330px minmax(0, 1fr)",
+      gap: 22,
+      alignItems: "stretch",
     },
+
     sideCard: {
-      background: '#ffffff',
-      borderRadius: 12,
-      padding: 20,
-      border: '1px solid #e7eefc',
-      boxShadow: '0 6px 18px rgba(17, 38, 146, 0.06)',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: 12,
+      background: COLORS.white,
+      borderRadius: 16,
+      padding: "30px 22px",
+      border: `1px solid ${COLORS.border}`,
+      boxShadow:
+        "0 12px 30px rgba(0,0,0,0.12)",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: 14,
     },
+
     sideAvatar: {
-      width: 160,
-      height: 160,
-      borderRadius: '50%',
-      objectFit: 'cover',
-      border: '3px solid #dde8fb',
-      background: '#fff',
+      width: 170,
+      height: 170,
+      borderRadius: "50%",
+      objectFit: "cover",
+      border: "4px solid #dbe7f6",
+      background: COLORS.white,
+      boxShadow:
+        "0 8px 20px rgba(18,54,101,0.10)",
+      maxWidth: "100%",
     },
-    btnRow: { display: 'flex', gap: 8, marginTop: 8 },
+
+    btnRow: {
+      display: "flex",
+      gap: 10,
+      marginTop: 10,
+      flexWrap: "wrap",
+      justifyContent: "center",
+    },
+
     btnPrimary: {
-      padding: '9px 12px',
-      background: '#1890ff',
-      color: '#fff',
-      border: 'none',
-      borderRadius: 6,
-      cursor: 'pointer',
-    },
-    btnGray: {
-      padding: '9px 12px',
-      background: '#6c757d',
-      color: '#fff',
-      border: 'none',
-      borderRadius: 6,
-      cursor: 'pointer',
-    },
-    sideMeta: { textAlign: 'center', color: '#5b6b86', fontSize: 13 },
-    detailsCard: {
-      background: '#ffffff',
-      borderRadius: 12,
-      padding: 24,
-      border: '1px solid #e7eefc',
-      boxShadow: '0 6px 18px rgba(17, 38, 146, 0.06)',
-    },
-    detailsTitle: { fontSize: 16, fontWeight: 700, marginBottom: 14, color: '#0f182a' },
-    grid: {
-      display: 'grid',
-      gridTemplateColumns: 'repeat(2, 1fr)',
-      gap: '14px 24px',
-    },
-    field: { display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 },
-    label: {
-      fontSize: 12,
-      color: '#6b7a93',
-      letterSpacing: 0.2,
-      textTransform: 'uppercase',
+      padding: "10px 16px",
+      background: COLORS.navy,
+      color: COLORS.white,
+      border: "none",
+      borderRadius: 8,
+      cursor: "pointer",
+      fontSize: 13,
       fontWeight: 700,
     },
-    value: { fontSize: 15, color: '#1b2a46', fontWeight: 600, wordBreak: 'break-word' },
-    input: { padding: '10px 12px', border: '1px solid #d8e0ef', borderRadius: 8, fontSize: 15 },
-    full: { gridColumn: '1 / -1' },
-    actionRow: { display: 'flex', gap: 10, marginTop: 18 },
+
+    btnGray: {
+      padding: "10px 16px",
+      background: "#6c757d",
+      color: COLORS.white,
+      border: "none",
+      borderRadius: 8,
+      cursor: "pointer",
+      fontSize: 13,
+      fontWeight: 700,
+    },
+
+    sideMeta: {
+      textAlign: "center",
+      color: COLORS.muted,
+      fontSize: 13,
+      overflowWrap: "anywhere",
+      maxWidth: "100%",
+    },
+
+    photoHint: {
+      color: COLORS.muted,
+      fontSize: 12,
+      textAlign: "center",
+    },
+
+    detailsCard: {
+      background: COLORS.white,
+      borderRadius: 16,
+      padding: "30px",
+      border: `1px solid ${COLORS.border}`,
+      boxShadow:
+        "0 12px 30px rgba(0,0,0,0.12)",
+      minWidth: 0,
+    },
+
+    detailsTitle: {
+      fontSize: 20,
+      fontWeight: 800,
+      margin: "0 0 8px",
+      color: COLORS.navy,
+    },
+
+    detailsSubtitle: {
+      color: COLORS.muted,
+      fontSize: 13,
+      margin: "0 0 26px",
+    },
+
+    grid: {
+      display: "grid",
+      gridTemplateColumns:
+        "repeat(2, minmax(0, 1fr))",
+      gap: "22px 24px",
+    },
+
+    field: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8,
+      minWidth: 0,
+    },
+
+    label: {
+      fontSize: 12,
+      color: COLORS.muted,
+      letterSpacing: "0.5px",
+      textTransform: "uppercase",
+      fontWeight: 800,
+    },
+
+    value: {
+      fontSize: 15,
+      color: COLORS.dark,
+      fontWeight: 600,
+      wordBreak: "break-word",
+      overflowWrap: "anywhere",
+    },
+
+    input: {
+      width: "100%",
+      padding: "12px 14px",
+      border: `1px solid ${COLORS.border}`,
+      borderRadius: 9,
+      fontSize: 15,
+      color: COLORS.dark,
+      background: "#ffffff",
+      outline: "none",
+      boxSizing: "border-box",
+    },
+
+    full: {
+      gridColumn: "1 / -1",
+    },
+
+    actionRow: {
+      display: "flex",
+      gap: 12,
+      marginTop: 26,
+      flexWrap: "wrap",
+    },
+
+    cancelBtn: {
+      padding: "12px 20px",
+      borderRadius: 9,
+      background: "#6c757d",
+      color: COLORS.white,
+      border: "1px solid #6c757d",
+      cursor: "pointer",
+      fontWeight: 700,
+      fontSize: 13,
+    },
+
+    footer: {
+      textAlign: "center",
+      color: "#dbe8f7",
+      fontSize: 12,
+      marginTop: 28,
+    },
+    header: {
+      background: COLORS.white,
+      borderBottom:
+        `1px solid ${COLORS.border}`,
+      padding: "20px 6%",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 16,
+	    margin: "0px 0px 20px", 
+    },
+	 brand: {
+      color: COLORS.navy,
+      fontSize: 31,
+      fontWeight: 800,
+      letterSpacing: "-1.5px",
+    },
+	tagline: {
+      fontSize: 14,
+      color: COLORS.muted,
+    },
   };
 
   return (
-    <div style={styles.page}>
+    <div
+      className="uep-page"
+      style={styles.page}
+    >
+      <style>{`
+        .uep-page * {
+          box-sizing: border-box;
+        }
+
+        .uep-primary-btn:hover,
+        .uep-save-btn:hover {
+          background: #19477f !important;
+        }
+
+        .uep-input:focus {
+          border-color: #19477f !important;
+          box-shadow: 0 0 0 3px rgba(25,71,127,0.12);
+        }
+
+        @media (max-width: 900px) {
+          .uep-section-row {
+            grid-template-columns: 1fr !important;
+          }
+        }
+
+        @media (max-width: 600px) {
+          .uep-page {
+            padding: 30px 14px 55px !important;
+            background-attachment: scroll !important;
+          }
+
+          .uep-heading {
+            font-size: 30px !important;
+          }
+
+          .uep-header-card {
+            flex-wrap: wrap;
+            padding: 22px 18px !important;
+          }
+
+          .uep-header-save {
+            width: 100%;
+          }
+
+          .uep-details-card {
+            padding: 22px 18px !important;
+          }
+
+          .uep-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
+      <header style={styles.header}>
+        <div
+		  style={{
+			...styles.brand,
+			cursor: "pointer",
+		  }}
+		  onClick={() => navigate("/book-ticket")}
+		>
+		  BluBus
+		</div>
+
+        <div style={styles.tagline}>
+          Your journey, our priority
+        </div>
+      </header>
       <div style={styles.container}>
-        <div style={styles.headerCard}>
+        {/* Page heading */}
+        <div style={styles.hero}>
+          <div style={styles.eyebrow}>
+            BLUBUS · ACCOUNT MANAGEMENT
+          </div>
+
+          <h1
+            className="uep-heading"
+            style={styles.heading}
+          >
+            Edit User Profile
+          </h1>
+
+          <p style={styles.subtitle}>
+            Update personal information and
+            manage the profile photograph.
+          </p>
+        </div>
+
+        {/* Profile header */}
+        <div
+          className="uep-header-card"
+          style={styles.headerCard}
+        >
           <img
             src={preview}
             alt="Profile"
             onError={(e) => {
-              e.currentTarget.src = defaultAvatar;
+              e.currentTarget.src =
+                defaultAvatar;
             }}
             style={styles.avatar}
           />
+
           <div style={styles.nameBlock}>
             <div style={styles.name}>
-              {user.first_name} {user.last_name}
+              {user.first_name}{" "}
+              {user.last_name}
             </div>
+
             <div style={styles.sub}>
-              {user.user_role || 'User'} &nbsp;•&nbsp; ID: {user.user_id}
+              {user.user_role || "User"}
+              {"  "}•{"  "}
+              ID: {user.user_id}
             </div>
           </div>
 
-          <button type="button" style={styles.saveBtn} onClick={handleSubmit}>
+          {/* Existing save action */}
+          <button
+            type="button"
+            className="uep-save-btn uep-header-save"
+            style={styles.saveBtn}
+            onClick={handleSubmit}
+          >
             Save Changes
           </button>
         </div>
 
-        <div style={styles.sectionRow}>
+        {/* Profile content */}
+        <div
+          className="uep-section-row"
+          style={styles.sectionRow}
+        >
+          {/* Left photo card */}
           <div style={styles.sideCard}>
             <img
               src={preview}
               alt="Profile large"
               onError={(e) => {
-                e.currentTarget.src = defaultAvatar;
+                e.currentTarget.src =
+                  defaultAvatar;
               }}
               style={styles.sideAvatar}
             />
+
             <input
               ref={fileInputRef}
               type="file"
               accept="image/png,image/jpeg,image/webp"
               onChange={onFileChange}
-              style={{ display: 'none' }}
+              style={{ display: "none" }}
             />
+
             <div style={styles.btnRow}>
-              <button type="button" onClick={onPickFile} style={styles.btnPrimary}>
+              <button
+                type="button"
+                className="uep-primary-btn"
+                onClick={onPickFile}
+                style={styles.btnPrimary}
+              >
                 Add / Replace
               </button>
-              <button type="button" onClick={onRemovePhoto} style={styles.btnGray}>
+
+              <button
+                type="button"
+                onClick={onRemovePhoto}
+                style={styles.btnGray}
+              >
                 Remove
               </button>
             </div>
-            <div style={{ color: '#666', fontSize: 12 }}>JPG/PNG/WebP, up to 3 MB</div>
-            <div style={styles.sideMeta}>{user.email}</div>
-            <div style={styles.sideMeta}>{user.mobile}</div>
+
+            <div style={styles.photoHint}>
+              JPG/PNG/WebP, up to 3 MB
+            </div>
+
+            <div style={styles.sideMeta}>
+              {user.email}
+            </div>
+
+            <div style={styles.sideMeta}>
+              {user.mobile}
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} style={styles.detailsCard}>
-            <div style={styles.detailsTitle}>Edit Profile Details</div>
-            <div style={styles.grid}>
+          {/* Right details form */}
+          <form
+            onSubmit={handleSubmit}
+            className="uep-details-card"
+            style={styles.detailsCard}
+          >
+            <h2 style={styles.detailsTitle}>
+              Edit Profile Details
+            </h2>
+
+            <p style={styles.detailsSubtitle}>
+              Make changes to the editable
+              fields below.
+            </p>
+
+            <div
+              className="uep-grid"
+              style={styles.grid}
+            >
               <div style={styles.field}>
-                <div style={styles.label}>First Name</div>
+                <label style={styles.label}>
+                  First Name
+                </label>
+
                 <input
+                  className="uep-input"
                   type="text"
                   name="first_name"
                   value={formData.first_name}
@@ -346,9 +755,14 @@ useEffect(() => {
                   style={styles.input}
                 />
               </div>
+
               <div style={styles.field}>
-                <div style={styles.label}>Last Name</div>
+                <label style={styles.label}>
+                  Last Name
+                </label>
+
                 <input
+                  className="uep-input"
                   type="text"
                   name="last_name"
                   value={formData.last_name}
@@ -356,40 +770,83 @@ useEffect(() => {
                   style={styles.input}
                 />
               </div>
-              <div style={styles.field}>
-                <div style={styles.label}>Gender</div>
-                <div style={styles.value}>{user.gender || '-'}</div>
-              </div>
-              <div style={styles.field}>
-                <div style={styles.label}>Role</div>
-                <div style={styles.value}>{user.user_role || '-'}</div>
-              </div>
 
               <div style={styles.field}>
-                <div style={styles.label}>Date of Birth</div>
+                <div style={styles.label}>
+                  Gender
+                </div>
+
                 <div style={styles.value}>
-                  {user.dob ? new Date(user.dob).toLocaleDateString('en-GB') : '-'}
+                  {user.gender || "-"}
                 </div>
               </div>
 
               <div style={styles.field}>
-                <div style={styles.label}>User ID</div>
-                <div style={styles.value}>{user.user_id}</div>
+                <div style={styles.label}>
+                  Role
+                </div>
+
+                <div style={styles.value}>
+                  {user.user_role || "-"}
+                </div>
               </div>
 
               <div style={styles.field}>
-                <div style={styles.label}>Email</div>
-                <div style={styles.value}>{user.email}</div>
+                <div style={styles.label}>
+                  Date of Birth
+                </div>
+
+                <div style={styles.value}>
+                  {user.dob
+                    ? new Date(
+                        user.dob
+                      ).toLocaleDateString("en-GB")
+                    : "-"}
+                </div>
               </div>
 
               <div style={styles.field}>
-                <div style={styles.label}>Mobile</div>
-                <div style={styles.value}>{user.mobile}</div>
+                <div style={styles.label}>
+                  User ID
+                </div>
+
+                <div style={styles.value}>
+                  {user.user_id}
+                </div>
               </div>
 
-              <div style={{ ...styles.field, ...styles.full }}>
-                <div style={styles.label}>Address</div>
+              <div style={styles.field}>
+                <div style={styles.label}>
+                  Email
+                </div>
+
+                <div style={styles.value}>
+                  {user.email}
+                </div>
+              </div>
+
+              <div style={styles.field}>
+                <div style={styles.label}>
+                  Mobile
+                </div>
+
+                <div style={styles.value}>
+                  {user.mobile}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  ...styles.field,
+                  ...styles.full,
+                }}
+              >
+                <label style={styles.label}>
+                  Address
+                </label>
+
                 <input
+                  className="uep-input"
                   type="text"
                   name="address"
                   value={formData.address}
@@ -399,19 +856,33 @@ useEffect(() => {
               </div>
             </div>
 
+            {/* Existing actions */}
             <div style={styles.actionRow}>
-              <button type="submit" style={styles.saveBtn}>
+              <button
+                type="submit"
+                className="uep-save-btn"
+                style={styles.saveBtn}
+              >
                 Save Changes
               </button>
+
               <button
                 type="button"
-                onClick={() => navigate('/profile', { state: { user } })}
-                style={{ ...styles.saveBtn, background: '#6c757d', borderColor: '#6c757d' }}
+                onClick={() =>
+                  navigate("/profile", {
+                    state: { user },
+                  })
+                }
+                style={styles.cancelBtn}
               >
                 Cancel
               </button>
             </div>
           </form>
+        </div>
+
+        <div style={styles.footer}>
+          © BluBus · Travel made simple
         </div>
       </div>
     </div>

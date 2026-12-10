@@ -2,10 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 //import axios from 'axios';
 import api from "../api/axios";
+import SignUpBus from '../assets/SignUpBus.jpg';
+import blubus from '../assets/blubus.png';
+import LoginBackground2 from '../assets/LoginBackground2.jpg';;
 
 const Field = ({ label, htmlFor, children, error, hint }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-    <label htmlFor={htmlFor} style={{ fontWeight: 600 }}>{label}</label>
+    <label
+		htmlFor={htmlFor}
+		style={{
+		fontWeight: 700,
+		fontSize: 13,
+		color: '#243d60'
+		}}
+	>
+	{label}
+	</label>
     {children}
     {hint ? <div style={{ fontSize: 12, opacity: 0.8 }}>{hint}</div> : null}
     {error ? <div style={{ color: '#b91c1c', fontSize: 12 }}>{error}</div> : null}
@@ -174,176 +186,481 @@ export default function SignUpPage() {
   };
 
   // ===== Styles (responsive, clean) =====
+  
+  // Professional BluBus registration styling
   const styles = {
     shell: {
-      minHeight: '100vh',
-      background: '#dbeeff',
-      padding: isMobile ? 12 : 24,
+  minHeight: '100vh',
+  width: '100%',
+  backgroundImage: `
+    linear-gradient(
+          100deg,
+          rgba(12, 37, 70, 0.96),
+          rgba(18, 48, 82, 0.88)
+        ),
+    url(${LoginBackground2})
+  `,
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  backgroundAttachment: 'fixed',
+  fontFamily: "'Segoe UI', Arial, sans-serif",
+  boxSizing: 'border-box',
+  overflowX: 'hidden'
+},
+
+    header: {
+      height: 82,
+      backgroundColor: '#ffffff',
       display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-      overflowX: 'hidden',
-      overflowY: 'auto',
-      touchAction: 'auto'
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: isMobile ? '0 20px' : '0 7%',
+      boxSizing: 'border-box',
+      boxShadow: '0 2px 12px rgba(0,0,0,0.06)'
     },
-    canvas: {
-      width: '100%',
-      maxWidth: 720,
-      margin: '0 auto'
+
+    brand: {
+      fontSize: isMobile ? 27 : 32,
+      fontWeight: 800,
+      color: '#123B70',
+      letterSpacing: '-1.2px'
     },
-    card: {
-      border: '1px solid #e7eef6',
-      borderRadius: 10,
-      padding: isMobile ? 16 : 24,
-      display: 'grid',
-      gap: isMobile ? 16 : 24
+
+    tagline: {
+      fontSize: 14,
+      color: '#64748b',
+      fontWeight: 500
     },
-    h2: {
+
+    main: {
+      maxWidth: 1180,
+      margin: '0 auto',
+      padding: isMobile ? '30px 16px' : '55px 24px',
+      boxSizing: 'border-box'
+    },
+
+    intro: {
       textAlign: 'center',
-      margin: isMobile ? '8px 0 14px' : '8px 0 18px',
-      fontSize: isMobile ? 20 : 26,
-      color: '#0b3a7a'
+      color: '#ffffff',
+      marginBottom: 30
     },
+
+    eyebrow: {
+      fontSize: 12,
+      letterSpacing: '2px',
+      fontWeight: 800,
+      color: '#dbeafe',
+      marginBottom: 12
+    },
+
+    heading: {
+      fontSize: isMobile ? 29 : 42,
+      fontWeight: 800,
+      color: '#ffffff',
+      margin: '0 0 12px',
+      letterSpacing: '-1px'
+    },
+
+    subtitle: {
+      fontSize: isMobile ? 14 : 16,
+      lineHeight: 1.7,
+      color: '#e2e8f0',
+      margin: 0
+    },
+
+    canvas: {
+  backgroundColor: '#ffffff',
+  borderRadius: 22,
+  padding: isMobile ? '25px 20px' : '40px 48px',
+  boxShadow: '0 25px 65px rgba(0, 0, 0, 0.23)',
+  boxSizing: 'border-box'
+},
+
+    cardTitle: {
+      fontSize: isMobile ? 23 : 28,
+      fontWeight: 800,
+      color: '#123B70',
+      margin: '0 0 8px',
+      letterSpacing: '-0.5px'
+    },
+
+    cardDescription: {
+      fontSize: 14,
+      color: '#64748b',
+      lineHeight: 1.7,
+      margin: '0 0 28px'
+    },
+
+    card: {
+      display: 'grid',
+      gap: isMobile ? 18 : 24
+    },
+
     grid2: {
       display: 'grid',
       gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-      gap: isMobile ? 12 : 24
+      gap: isMobile ? 18 : 28
     },
+
     grid3: {
       display: 'grid',
-      gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr',
-      gap: isMobile ? 12 : 24
+      gridTemplateColumns: isMobile
+        ? '1fr'
+        : 'repeat(3, minmax(0, 1fr))',
+      gap: isMobile ? 18 : 24
     },
+
     input: {
-      padding: isMobile ? '9px 10px' : '10px 12px',
-      border: '1px solid #cbd5e1',
-      borderRadius: 8,
-      fontSize: isMobile ? 13.5 : 14.5,
       width: '100%',
-      background: '#fff'
+      height: 49,
+      padding: '0 14px',
+      border: '1px solid #d6e0ec',
+      borderRadius: 9,
+      backgroundColor: '#fbfcff',
+      color: '#1b2d47',
+      fontSize: 14,
+      fontFamily: 'inherit',
+      outlineColor: '#123B70',
+      boxSizing: 'border-box'
     },
+
     btnRow: {
       display: 'flex',
       justifyContent: 'center',
-      gap: isMobile ? 10 : 14
+      alignItems: 'center',
+      gap: 14,
+      marginTop: 12,
+      flexWrap: 'wrap'
     },
+
     primaryBtn: {
-      background: '#0b73ff',
-      color: '#fff',
+      minWidth: isMobile ? 120 : 180,
+      height: 48,
+      backgroundColor: '#123B70',
+      color: '#ffffff',
       border: 'none',
-      padding: isMobile ? '8px 14px' : '9px 16px',
-      borderRadius: 8,
+      borderRadius: 9,
       cursor: 'pointer',
-      fontSize: isMobile ? 13.5 : 14.5
+      fontSize: 15,
+      fontWeight: 700,
+      fontFamily: 'inherit',
+      boxShadow: '0 7px 16px rgba(18,59,112,0.18)'
     },
+
     secondaryBtn: {
-      background: '#6c757d',
-      color: '#fff',
-      border: 'none',
-      padding: isMobile ? '8px 14px' : '9px 16px',
-      borderRadius: 8,
+      minWidth: isMobile ? 110 : 150,
+      height: 48,
+      backgroundColor: '#ffffff',
+      color: '#123B70',
+      border: '1px solid #cbd5e1',
+      borderRadius: 9,
       cursor: 'pointer',
-      fontSize: isMobile ? 13.5 : 14.5
+      fontSize: 15,
+      fontWeight: 700,
+      fontFamily: 'inherit'
+    },
+
+    footer: {
+      textAlign: 'center',
+      color: '#94a3b8',
+      fontSize: 12,
+      marginTop: 30
     }
   };
 
+  
   return (
     <div style={styles.shell}>
-      <div style={styles.canvas}>
-        <h2 style={styles.h2}>User Registration</h2>
 
-        <form onSubmit={handleSubmit} style={styles.card}>
-          {/* Row 1 */}
-          <div style={styles.grid2}>
-            <Field label="First Name" htmlFor="first_name">
-              <input id="first_name" name="first_name" type="text" value={form.first_name} onChange={handleChange} style={styles.input} />
-            </Field>
-            <Field label="Last Name" htmlFor="last_name">
-              <input id="last_name" name="last_name" type="text" value={form.last_name} onChange={handleChange} style={styles.input} />
-            </Field>
+      {/* Header */}
+      <header style={styles.header}>
+        <div style={styles.brand}>
+          BluBus
+        </div>
+
+        {!isMobile && (
+          <span style={styles.tagline}>
+            Your journey, our priority
+          </span>
+        )}
+      </header>
+	  
+
+      <main style={styles.main}>
+
+        {/* Page introduction */}
+        <section style={styles.intro}>
+          <div style={styles.eyebrow}>
+            WELCOME TO BLUBUS
           </div>
 
-          {/* Row 2 */}
-          <div style={styles.grid2}>
-            <Field label="Date of Birth" htmlFor="dob">
-              <input id="dob" name="dob" type="date" value={form.dob} onChange={handleChange} style={styles.input} />
-            </Field>
-            <Field label="Gender" htmlFor="gender">
-              <select id="gender" name="gender" value={form.gender} onChange={handleChange} style={styles.input}>
-                <option value="" disabled>Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </Field>
-          </div>
+          <h1 style={styles.heading}>
+            Your journey starts here.
+          </h1>
+          <p style={styles.subtitle}>
+            Create your account to enjoy easy booking,
+            comfortable travel, and a seamless journey.
+          </p>
+        </section>
 
-          {/* Row 3 */}
-          <div style={styles.grid2}>
-            <Field label="Mobile" htmlFor="mobile" error={errors.mobile} hint={checking.mobile ? 'Checking…' : undefined}>
+        {/* Registration card */}
+        <div style={styles.canvas}>
+
+          <h2 style={styles.cardTitle}>
+            Create Your Account
+          </h2>
+
+          <p style={styles.cardDescription}>
+            User Registration — Please fill in your
+            details to get started with BluBus.
+          </p>
+
+          <form
+            onSubmit={handleSubmit}
+            style={styles.card}
+          >
+
+            {/* First Name and Last Name */}
+            <div style={styles.grid2}>
+
+              <Field
+                label="First Name"
+                htmlFor="first_name"
+              >
+                <input
+                  id="first_name"
+                  name="first_name"
+                  type="text"
+                  value={form.first_name}
+                  onChange={handleChange}
+                  style={styles.input}
+                />
+              </Field>
+              <Field
+                label="Last Name"
+                htmlFor="last_name"
+              >
+                <input
+                  id="last_name"
+                  name="last_name"
+                  type="text"
+                  value={form.last_name}
+                  onChange={handleChange}
+                  style={styles.input}
+                />
+              </Field>
+
+            </div>
+
+            {/* Date of Birth and Gender */}
+            <div style={styles.grid2}>
+
+              <Field
+                label="Date of Birth"
+                htmlFor="dob"
+              >
+                <input
+                  id="dob"
+                  name="dob"
+                  type="date"
+                  value={form.dob}
+                  onChange={handleChange}
+                  style={styles.input}
+                />
+              </Field>
+
+              <Field
+                label="Gender"
+                htmlFor="gender"
+              >
+                <select
+                  id="gender"
+                  name="gender"
+                  value={form.gender}
+                  onChange={handleChange}
+                  style={styles.input}
+                >
+                  <option value="" disabled>
+                    Select Gender
+                  </option>
+
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </Field>
+
+            </div>
+
+            {/* Mobile and Email */}
+            <div style={styles.grid2}>
+
+              <Field
+                label="Mobile"
+                htmlFor="mobile"
+                error={errors.mobile}
+                hint={
+                  checking.mobile
+                    ? 'Checking…'
+                    : undefined
+                }
+              >
+                <input
+                  id="mobile"
+                  name="mobile"
+                  type="text"
+                  value={form.mobile}
+                  onChange={handleChange}
+                  onBlur={validateMobileOnBlur}
+                  aria-invalid={!!errors.mobile}
+                  style={{
+                    ...styles.input,
+                    borderColor: errors.mobile
+                      ? '#b91c1c'
+                      : '#d6e0ec'
+                  }}
+                />
+              </Field>
+
+              <Field
+                label="Email"
+                htmlFor="email"
+                error={errors.email}
+                hint={
+                  checking.email
+                    ? 'Checking…'
+                    : undefined
+                }
+              >
+                <input
+                  id="email"
+                  name="email"
+                  type="text"
+                  value={form.email}
+                  onChange={handleChange}
+                  onBlur={validateEmailOnBlur}
+                  aria-invalid={!!errors.email}
+                  style={{
+                    ...styles.input,
+                    borderColor: errors.email
+                      ? '#b91c1c'
+                      : '#d6e0ec'
+                  }}
+                />
+              </Field>
+
+            </div>
+
+            {/* Address */}
+            <Field
+              label="Address"
+              htmlFor="address"
+            >
               <input
-                id="mobile"
-                name="mobile"
+                id="address"
+                name="address"
                 type="text"
-                value={form.mobile}
+                value={form.address}
                 onChange={handleChange}
-                onBlur={validateMobileOnBlur}
-                aria-invalid={!!errors.mobile}
-                style={{ ...styles.input, borderColor: errors.mobile ? '#b91c1c' : '#cbd5e1' }}
+                style={styles.input}
               />
             </Field>
-            <Field label="Email" htmlFor="email" error={errors.email} hint={checking.email ? 'Checking…' : undefined}>
-              <input
-                id="email"
-                name="email"
-                type="text"
-                value={form.email}
-                onChange={handleChange}
-                onBlur={validateEmailOnBlur}
-                aria-invalid={!!errors.email}
-                style={{ ...styles.input, borderColor: errors.email ? '#b91c1c' : '#cbd5e1' }}
-              />
-            </Field>
+
+            {/* Account credentials */}
+            <div style={styles.grid3}>
+
+              <Field
+                label="User ID"
+                htmlFor="user_id"
+                error={errors.user_id}
+                hint={
+                  checking.user_id
+                    ? 'Checking…'
+                    : undefined
+                }
+              >
+                <input
+                  id="user_id"
+                  name="user_id"
+                  type="text"
+                  value={form.user_id}
+                  onChange={handleChange}
+                  onBlur={validateUserIdOnBlur}
+                  aria-invalid={!!errors.user_id}
+                  style={{
+                    ...styles.input,
+                    borderColor: errors.user_id
+                      ? '#b91c1c'
+                      : '#d6e0ec'
+                  }}
+                />
+              </Field>
+
+              <Field
+                label="Password"
+                htmlFor="password"
+              >
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  value={form.password}
+                  onChange={handleChange}
+                  style={styles.input}
+                />
+              </Field>
+
+              <Field
+                label="Confirm Password"
+                htmlFor="confirm_password"
+              >
+                <input
+                  id="confirm_password"
+                  name="confirm_password"
+                  type="password"
+                  value={form.confirm_password}
+                  onChange={handleChange}
+                  style={styles.input}
+                />
+              </Field>
+
+            </div>
+
+            {/* Existing button interactions */}
+            <div style={styles.btnRow}>
+
+              <button
+                type="submit"
+                disabled={!!checking.mobile}
+                style={{
+                  ...styles.primaryBtn,
+                  opacity: checking.mobile ? 0.7 : 1
+                }}
+              >
+                Submit
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                style={styles.secondaryBtn}
+              >
+                Back
+              </button>
+
+            </div>
+
+          </form>
+
+          <div style={styles.footer}>
+            © BluBus · Travel made simple
           </div>
 
-          {/* Row 4 */}
-          <Field label="Address" htmlFor="address">
-            <input id="address" name="address" type="text" value={form.address} onChange={handleChange} style={styles.input} />
-          </Field>
+        </div>
 
-          {/* Row 5 */}
-          <div style={styles.grid3}>
-            <Field label="User ID" htmlFor="user_id" error={errors.user_id} hint={checking.user_id ? 'Checking…' : undefined}>
-              <input
-                id="user_id"
-                name="user_id"
-                type="text"
-                value={form.user_id}
-                onChange={handleChange}
-                onBlur={validateUserIdOnBlur}
-                aria-invalid={!!errors.user_id}
-                style={{ ...styles.input, borderColor: errors.user_id ? '#b91c1c' : '#cbd5e1' }}
-              />
-            </Field>
-            <Field label="Password" htmlFor="password">
-              <input id="password" name="password" type="password" value={form.password} onChange={handleChange} style={styles.input} />
-            </Field>
-            <Field label="Confirm Password" htmlFor="confirm_password">
-              <input id="confirm_password" name="confirm_password" type="password" value={form.confirm_password} onChange={handleChange} style={styles.input} />
-            </Field>
-          </div>
-
-          {/* Buttons */}
-          <div style={styles.btnRow}>
-            <button type="submit" disabled={!!checking.mobile} style={{ ...styles.primaryBtn, opacity: checking.mobile ? 0.7 : 1 }}>
-              Submit
-            </button>
-            <button type="button" onClick={() => navigate('/')} style={styles.secondaryBtn}>
-              Back
-            </button>
-          </div>
-        </form>
-      </div>
+      </main>
     </div>
   );
+
 }
