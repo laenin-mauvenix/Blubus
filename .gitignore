@@ -1,0 +1,93 @@
+# Node.js dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build folders
+build/
+dist/
+
+# Android generated files
+.gradle/
+.cxx/
+local.properties
+*.apk
+*.aab
+
+# Android signing keys
+*.keystore
+*.jks
+
+# iOS generated files
+Pods/
+DerivedData/
+
+# Log files
+*.log
+
+# Cache files
+.cache/
+coverage/
+
+# Database backups
+*.dump
+*.backup
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Backend files and folders
+/Blubus/backend/node_modules/
+/Blubus/backend/.env
+/Blubus/backend/.env.docker
+/Blubus/backend/\[internal\]
+/Blubus/backend/docker
+/Blubus/backend/npm
+/Blubus/backend/package-backup.json
+/Blubus/backend/package-lock-backup.json
+/Blubus/backend/uploads/ 
+
+/Blubus/backend/.dockerignore
+
+/Blubus/db/
+
+# Frontend dependencies
+/Blubus/frontend/node_modules/
+
+/Blubus/frontend/src/assets/
+/Blubus/frontend/readme.md
+/Blubus/frontend/.dockerignore
+/Blubus/blubus-trixie.tar
+/Blubus/node-trixie.tar
+
+# Additional Blubus files and folders
+/Blubus/nginx/
+/Blubus/base-scan.txt
+/Blubus/test.txt
+/Blubus/type
+/Blubus/blubus_dev.sql
+
+# BlubusMobile dependencies
+/BlubusMobile/node_modules/
+
+# Environment files
+/BlubusMobile/ - Copy.env
+/BlubusMobile/.env
+
+# Temporary files
+/BlubusMobile/.bundle/
+/BlubusMobile/.watchman-cookie-Parthipans-Air-42488-9312 
+
+# Android generated files
+/BlubusMobile/android/
+
+# iOS generated files
+/BlubusMobile/ios/
+
+/BlubusMobile/__tests__/
+/BlubusMobile/readme.md
+/BlubusMobile/src/assets/
