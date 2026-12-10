@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
 import axios from 'axios';
 import api from '../api/client';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -89,56 +89,479 @@ export default function PassengerReviewScreen({ route, navigation }: Props) {
   };
 
   return (
-    <ScrollView style={{ flex:1, backgroundColor:'#f1f5f9' }} contentContainerStyle={{ padding:16, gap:12 }}>
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Trip Summary</Text>
-        <Text>Source: {trip.source_locn}</Text>
-        <Text>Destination: {trip.dest_locn}</Text>
-        <Text>Departure: {fmtDate(trip.departure_time)} • {fmtTime(trip.departure_time)}</Text>
-        <Text>Arrival: {fmtDate(trip.arrival_time)} • {fmtTime(trip.arrival_time)}</Text>
-        <Text>Service No: {trip.service_no}</Text>
-        <Text>Registration: {trip.reg_number}</Text>
-        <Text>Service Type: {trip.service_type}</Text>
-        <Text>AC Coach: {trip.ac_coach}</Text>
-        <Text>Vehicle: {trip.vehicle_make} - {trip.vehicle_model}</Text>
-        <Text>Price per Seat: {trip.price}</Text>
-      </View>
+	  <View
+		style={{
+		  flex: 1,
+		  backgroundColor: '#0D2545',
+		}}
+	  >
 
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Boarding / Dropping</Text>
-        {/* ✅ NEW: non-editable Boarding/Dropping */}
-        <Text>Boarding Point: {boardingPoint}</Text>
-        <Text>Dropping Point: {droppingPoint}</Text>
-      </View>
+		{/* BluBus Header */}
+		<View
+		  style={{
+			backgroundColor: '#FFFFFF',
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'space-between',
+			paddingHorizontal: 16,
+			paddingVertical: 14,
+			width: '100%',
+			minHeight: 54,
+		  }}
+		>
 
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Contact Details</Text>
-        <Text>Mobile: {contact.mobile}</Text>
-        <Text>Email: {contact.email}</Text>
-      </View>
+		  <Text
+			style={{
+			  fontSize: 20,
+			  fontWeight: '700',
+			  fontFamily:
+				Platform.OS === 'android'
+				  ? 'sans-serif'
+				  : undefined,
+			  color: '#102D50',
+			  includeFontPadding: true,
+			  flexShrink: 0,
+			  paddingRight: 8,
+			  textAlign: 'left',
+			}}
+		  >
+			BluBus
+		  </Text>
 
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Passengers</Text>
-        {passengers.map((p: any, idx: number)=>(
-          <View key={`${p.seatNo}-${idx}`} style={{ borderTopWidth: idx?1:0, borderColor:'#e5e7eb', paddingTop: idx?10:0, marginTop: idx?10:0 }}>
-            <Text>Seat No: {p.seatNo}</Text>
-            <Text>Full Name: {p.fullName}</Text>
-            <Text>Age: {p.age}</Text>
-            <Text>Gender: {p.gender}</Text>
-          </View>
-        ))}
-        <View style={{ alignItems:'flex-end', marginTop:12 }}>
-          <Text style={{ fontWeight:'700', fontSize:16, fontFamily:'Roboto-Bold', lineHeight:20, paddingRight:2 }}>
-            Total: {passengers.length} × {trip.price} = {totalFare}
-          </Text>
-        </View>
-      </View>
+		  <Text
+			style={{
+			  fontSize: 10,
+			  color: '#64748B',
+			  flex: 1,
+			  minWidth: 0,
+			  textAlign: 'right',
+			  includeFontPadding: true,
+			  paddingLeft: 8,
+			}}
+		  >
+			Your journey, our priority
+		  </Text>
 
-      <TouchableOpacity onPress={confirmBooking} style={{ backgroundColor:'#0b73ff', padding:14, borderRadius:12, alignItems:'center' }}>
-        <Text style={{ color:'#fff', fontWeight:'700', fontSize:16, fontFamily:'Roboto-Bold', lineHeight:20, paddingRight:2 }}>
-          Confirm Booking
-        </Text>
-      </TouchableOpacity>
-    </ScrollView>
+		</View>
+
+		{/* Main Content */}
+		<ScrollView
+		  style={{
+			flex: 1,
+			backgroundColor: '#0D2545',
+		  }}
+		  contentContainerStyle={{
+			flexGrow: 1,
+			padding: 16,
+			gap: 12,
+		  }}
+		  showsVerticalScrollIndicator={true}
+		>
+
+		  {/* Trip Summary */}
+		  <View
+			style={{
+			  backgroundColor: '#FFFFFF',
+			  borderRadius: 12,
+			  padding: 12,
+			  width: '100%',
+			}}
+		  >
+
+			<Text
+			  style={{
+				fontWeight: '700',
+				fontSize: 16,
+				color: '#102D50',
+				marginBottom: 8,
+				width: '100%',
+				includeFontPadding: true,
+			  }}
+			>
+			  Trip Summary
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Source: {trip.source_locn}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Destination: {trip.dest_locn}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Departure: {fmtDate(trip.departure_time)} • {fmtTime(trip.departure_time)}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Arrival: {fmtDate(trip.arrival_time)} • {fmtTime(trip.arrival_time)}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Service No: {trip.service_no}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Registration: {trip.reg_number}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Service Type: {trip.service_type}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  AC Coach: {trip.ac_coach}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Vehicle: {trip.vehicle_make} - {trip.vehicle_model}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Price per Seat: {trip.price}
+			</Text>
+
+		  </View>
+
+		  {/* Boarding / Dropping */}
+		  <View
+			style={{
+			  backgroundColor: '#FFFFFF',
+			  borderRadius: 12,
+			  padding: 12,
+			  width: '100%',
+			}}
+		  >
+
+			<Text
+			  style={{
+				fontWeight: '700',
+				fontSize: 16,
+				color: '#102D50',
+				marginBottom: 8,
+				width: '100%',
+				includeFontPadding: true,
+			  }}
+			>
+			  Boarding / Dropping
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Boarding Point: {boardingPoint}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Dropping Point: {droppingPoint}
+			</Text>
+
+		  </View>
+
+		  {/* Contact Details */}
+		  <View
+			style={{
+			  backgroundColor: '#FFFFFF',
+			  borderRadius: 12,
+			  padding: 12,
+			  width: '100%',
+			}}
+		  >
+
+			<Text
+			  style={{
+				fontWeight: '700',
+				fontSize: 16,
+				color: '#102D50',
+				marginBottom: 8,
+				width: '100%',
+				includeFontPadding: true,
+			  }}
+			>
+			  Contact Details
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Mobile: {contact.mobile}
+			</Text>
+
+			<Text
+			  style={{
+				fontSize: 14,
+				color: '#475569',
+				marginBottom: 3,
+				includeFontPadding: true,
+			  }}
+			>
+			  Email: {contact.email}
+			</Text>
+
+		  </View>
+
+		  {/* Passenger Details */}
+		  <View
+			style={{
+			  backgroundColor: '#FFFFFF',
+			  borderRadius: 12,
+			  padding: 12,
+			  width: '100%',
+			}}
+		  >
+
+			<Text
+			  style={{
+				fontWeight: '700',
+				fontSize: 16,
+				color: '#102D50',
+				marginBottom: 8,
+				width: '100%',
+				includeFontPadding: true,
+			  }}
+			>
+			  Passengers
+			</Text>
+
+			{passengers.map((p: any, idx: number) => (
+			  <View
+				key={`${p.seatNo}-${idx}`}
+				style={{
+				  borderTopWidth: idx ? 1 : 0,
+				  borderColor: '#DCE3EC',
+				  paddingTop: idx ? 10 : 0,
+				  marginTop: idx ? 10 : 0,
+				  width: '100%',
+				}}
+			  >
+
+				<Text
+				  style={{
+					fontSize: 14,
+					color: '#475569',
+					marginBottom: 3,
+					includeFontPadding: true,
+				  }}
+				>
+				  Seat No: {p.seatNo}
+				</Text>
+
+				<Text
+				  style={{
+					fontSize: 14,
+					color: '#475569',
+					marginBottom: 3,
+					includeFontPadding: true,
+				  }}
+				>
+				  Full Name: {p.fullName}
+				</Text>
+
+				<Text
+				  style={{
+					fontSize: 14,
+					color: '#475569',
+					marginBottom: 3,
+					includeFontPadding: true,
+				  }}
+				>
+				  Age: {p.age}
+				</Text>
+
+				<Text
+				  style={{
+					fontSize: 14,
+					color: '#475569',
+					marginBottom: 3,
+					includeFontPadding: true,
+				  }}
+				>
+				  Gender: {p.gender}
+				</Text>
+
+			  </View>
+			))}
+
+			{/* Total Fare */}
+			<View
+			  style={{
+				marginTop: 12,
+				width: '100%',
+			  }}
+			>
+
+			  <Text
+				style={{
+				  fontWeight: '700',
+				  fontSize: 16,
+				  fontFamily:
+					Platform.OS === 'android'
+					  ? 'sans-serif'
+					  : undefined,
+				  color: '#102D50',
+				  width: '100%',
+				  textAlign: 'right',
+				  includeFontPadding: true,
+				  paddingRight: 6,
+				}}
+			  >
+				Total: {passengers.length} × {trip.price} = {totalFare}
+			  </Text>
+
+			</View>
+
+		  </View>
+
+		  {/* Confirm Booking Button */}
+		  <TouchableOpacity
+			onPress={confirmBooking}
+			style={{
+			  backgroundColor: '#123B6D',
+			  borderRadius: 12,
+			  paddingVertical: 14,
+			  paddingHorizontal: 16,
+			  alignItems: 'center',
+			  justifyContent: 'center',
+			  width: '100%',
+			  minHeight: 48,
+			}}
+		  >
+
+			<Text
+			  style={{
+				color: '#FFFFFF',
+				fontWeight: '700',
+				fontSize: 16,
+				fontFamily:
+				  Platform.OS === 'android'
+					? 'sans-serif'
+					: undefined,
+				includeFontPadding: true,
+				width: '100%',
+				textAlign: 'center',
+				paddingHorizontal: 8,
+			  }}
+			>
+			  Confirm Booking
+			</Text>
+
+		  </TouchableOpacity>
+
+		  {/* Footer */}
+		  <View
+			style={{
+			  marginTop: 'auto',
+			  paddingVertical: 12,
+			  paddingHorizontal: 8,
+			  alignItems: 'center',
+			  width: '100%',
+			}}
+		  >
+
+			<Text
+			  style={{
+				fontSize: 12,
+				color: '#CBD5E1',
+				textAlign: 'center',
+				includeFontPadding: true,
+				width: '100%',
+				paddingHorizontal: 8,
+			  }}
+			>
+			  © BluBus · Travel made simple
+			</Text>
+
+		  </View>
+
+		</ScrollView>
+
+	  </View>
   );
 }

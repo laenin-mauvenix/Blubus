@@ -14,7 +14,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   FlatList,
-  StyleSheet,
+  Platform
 } from 'react-native';
 
 import {
@@ -853,170 +853,157 @@ export default function BookingHistoryScreen() {
         // ----------------------------------------------------
 
         return (
+  <TouchableOpacity
+    activeOpacity={0.85}
+    onPress={() =>
+      navigation.navigate('TicketDetails', {
+        bookingId: String(item?.booking_id),
+        booking: item,
+        user: idn,
+      })
+    }
+    style={{
+      backgroundColor: '#FFFFFF',
+      borderRadius: 12,
+      padding: 12,
+      width: '100%',
+      shadowColor: '#000000',
+      shadowOpacity: 0.05,
+      shadowRadius: 8,
+      elevation: 1,
+    }}
+  >
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-
-            onPress={() =>
-              navigation.navigate(
-                'TicketDetails',
-                {
-                  bookingId:
-                    String(
-                      item?.booking_id
-                    ),
-
-                  booking:
-                    item,
-
-                  user:
-                    idn,
-                }
-              )
-            }
-
-            style={styles.card}
-          >
-
-            {/* ================================================
-                ROW 1
-            ================================================= */}
-
-            <View style={styles.row}>
-
-              <Text
-                style={styles.titleLeft}
-              >
-                Booking ID:{' '}
-                {String(
-                  item?.booking_id
-                )}
-              </Text>
-
-
-              <Text
-                style={styles.rightStrong}
-              >
-                {status}
-              </Text>
-
-            </View>
-
-
-            {/* ================================================
-                ROW 2
-            ================================================= */}
-
-            <View style={styles.row}>
-
-              <Text
-                style={styles.titleLeft}
-              >
-                {source}{' '}
-                {'\u2192'}{' '}
-                {destination}
-              </Text>
-
-
-              <Text
-                style={styles.rightStrong}
-              >
-                {'₹\u00A0'}
-                {String(
-                  totalCost
-                )}
-              </Text>
-
-            </View>
-
-
-            {/* ================================================
-                ROW 3 - DATE
-            ================================================= */}
-
-            <View
-              style={[
-                styles.row,
-                {
-                  marginTop: 4,
-                },
-              ]}
-            >
-
-              <Text
-                style={styles.muted}
-              >
-                {departureDate}
-                {' - '}
-                {arrivalDate}
-              </Text>
-
-            </View>
-
-
-            {/* ================================================
-                ROW 4 - TIME
-            ================================================= */}
-
-            <View
-              style={[
-                styles.row,
-                {
-                  marginTop: 2,
-                },
-              ]}
-            >
-
-              <Text
-                style={styles.muted}
-              >
-                {departureTime}
-                {' - '}
-                {arrivalTime}
-              </Text>
-
-            </View>
-
-          </TouchableOpacity>
-
-        );
-
-      },
-      [
-        navigation,
-        idn,
-      ]
-    );
-
-
-
-  // ==========================================================
-  // NO USER
-  // ==========================================================
-
-  if (
-    !idn?.email &&
-    !idn?.mobile
-  ) {
-
-    return (
-
-      <View
-        style={styles.container}
+    {/* Booking ID and Status */}
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        width: '100%',
+      }}
+    >
+      <Text
+        style={{
+          flex: 1,
+          minWidth: 0,
+          fontWeight: '700',
+          fontSize: 14,
+          color: '#102D50',
+          includeFontPadding: true,
+        }}
       >
+        Booking ID: {String(item?.booking_id)}
+      </Text>
 
-        <Text
-          style={styles.empty}
-        >
-          Please log in to view your
-          booking history.
-        </Text>
+      <Text
+        style={{
+          flex: 0.8,
+          minWidth: 0,
+          textAlign: 'right',
+          fontWeight: '700',
+          fontSize: 12,
+          fontFamily:
+            Platform.OS === 'android'
+              ? 'sans-serif'
+              : undefined,
+          color: '#102D50',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {status}
+      </Text>
+    </View>
 
-      </View>
+    {/* Source, Destination and Price */}
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        marginTop: 4,
+        width: '100%',
+      }}
+    >
+      <Text
+        style={{
+          flex: 2,
+          minWidth: 0,
+          fontWeight: '700',
+          fontSize: 14,
+          color: '#102D50',
+          includeFontPadding: true,
+        }}
+      >
+        {source} {'\u2192'} {destination}
+      </Text>
 
+      <Text
+        style={{
+          flex: 1,
+          minWidth: 0,
+          textAlign: 'right',
+          fontWeight: '700',
+          fontSize: 14,
+          color: '#102D50',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {'₹\u00A0'}{String(totalCost)}
+      </Text>
+    </View>
+
+    {/* Departure and Arrival Date */}
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        marginTop: 4,
+        width: '100%',
+      }}
+    >
+      <Text
+        style={{
+          flex: 1,
+          minWidth: 0,
+          fontSize: 13,
+          color: '#475569',
+          includeFontPadding: true,
+        }}
+      >
+        {departureDate} - {arrivalDate}
+      </Text>
+    </View>
+
+    {/* Departure and Arrival Time */}
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        marginTop: 2,
+        width: '100%',
+      }}
+    >
+      <Text
+        style={{
+          flex: 1,
+          minWidth: 0,
+          fontSize: 13,
+          color: '#475569',
+          includeFontPadding: true,
+        }}
+      >
+        {departureTime} - {arrivalTime}
+      </Text>
+    </View>
+
+    </TouchableOpacity>
     );
-
-  }
+   },
+    [navigation, idn]
+ );
 
 
 
@@ -1024,173 +1011,269 @@ export default function BookingHistoryScreen() {
   // MAIN UI
   // ==========================================================
 
-  return (
+    // ==========================================================
+  // MAIN UI
+  // ==========================================================
 
+  return (
     <View
-      style={styles.container}
+      style={{
+        flex: 1,
+        backgroundColor: '#0D2545',
+      }}
     >
 
-      {/* ====================================================
-          TABS
-      ===================================================== */}
-
+      {/* BluBus Header */}
       <View
-        style={styles.tabs}
+        style={{
+          backgroundColor: '#FFFFFF',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 10,
+          paddingVertical: 14,
+          width: '100%',
+          minHeight: 54,
+        }}
       >
 
-        <TabPill
-          label="Upcoming"
+        {/* Left - BluBus */}
+        <Text
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontSize: 17,
+            fontWeight: '700',
+            fontFamily:
+              Platform.OS === 'android'
+                ? 'sans-serif'
+                : undefined,
+            color: '#102D50',
+            includeFontPadding: true,
+            textAlign: 'left',
+            paddingRight: 4,
+          }}
+        >
+          BluBus
+        </Text>
 
-          active={
-            tab === 'confirmed'
-          }
+        {/* Center - Bookings */}
+        <Text
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontSize: 14,
+            fontWeight: '700',
+            fontFamily:
+              Platform.OS === 'android'
+                ? 'sans-serif'
+                : undefined,
+            color: '#102D50',
+            includeFontPadding: true,
+            textAlign: 'center',
+            paddingHorizontal: 2,
+          }}
+        >
+          Bookings
+        </Text>
 
-          onPress={() =>
-            setTab('confirmed')
-          }
-        />
-
-
-        <TabPill
-          label="Completed"
-
-          active={
-            tab === 'completed'
-          }
-
-          onPress={() =>
-            setTab('completed')
-          }
-        />
-
-
-        <TabPill
-          label="Cancelled"
-
-          active={
-            tab === 'cancelled'
-          }
-
-          onPress={() =>
-            setTab('cancelled')
-          }
-        />
+        {/* Right - Tagline */}
+        <Text
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontSize: 9,
+            color: '#64748B',
+            includeFontPadding: true,
+            textAlign: 'right',
+            paddingLeft: 4,
+          }}
+        >
+          Your journey, our priority
+        </Text>
 
       </View>
 
+      {/* Main Content */}
+      <View
+        style={{
+          flex: 1,
+          minHeight: 0,
+          paddingHorizontal: 12,
+          paddingTop: 12,
+        }}
+      >
 
+        {!idn?.email && !idn?.mobile ? (
 
-      {/* ====================================================
-          LOADING
-      ===================================================== */}
+          <Text
+            style={{
+              textAlign: 'center',
+              color: '#CBD5E1',
+              fontSize: 14,
+              marginTop: 16,
+              paddingHorizontal: 12,
+              includeFontPadding: true,
+            }}
+          >
+            Please log in to view your booking history.
+          </Text>
 
-      {loading ? (
+        ) : (
 
-        <View
-          style={
-            styles.loadingContainer
-          }
-        >
+          <>
 
-          <ActivityIndicator
-            size="small"
-          />
-
-        </View>
-
-      ) : err ? (
-
-        /* ==================================================
-           ERROR
-        ================================================== */
-
-        <Text
-          style={styles.error}
-        >
-          {err}
-        </Text>
-
-      ) : (
-
-        /* ==================================================
-           LIST
-        ================================================== */
-
-        <FlatList
-
-          data={
-            filtered
-          }
-
-          keyExtractor={(
-            item,
-            index
-          ) => {
-
-            /*
-             * booking_id should normally be unique.
-             *
-             * index is only a fallback.
-             */
-
-            return String(
-              item?.booking_id ??
-              index
-            );
-
-          }}
-
-          renderItem={
-            renderItem
-          }
-
-
-          ItemSeparatorComponent={() => (
-
+            {/* Booking Tabs */}
             <View
               style={{
-                height: 8,
+                flexDirection: 'row',
+                alignItems: 'stretch',
+                justifyContent: 'space-between',
+                gap: 6,
+                marginBottom: 12,
+                width: '100%',
               }}
-            />
-
-          )}
-
-
-          contentContainerStyle={
-
-            filtered.length === 0
-              ? styles.emptyList
-              : styles.listContent
-
-          }
-
-
-          ListEmptyComponent={
-
-            <Text
-              style={styles.empty}
             >
-              No bookings found.
-            </Text>
 
-          }
+              <TabPill
+                label="Upcoming"
+                active={tab === 'confirmed'}
+                onPress={() => setTab('confirmed')}
+              />
 
+              <TabPill
+                label="Completed"
+                active={tab === 'completed'}
+                onPress={() => setTab('completed')}
+              />
 
-          refreshing={
-            refreshing
-          }
+              <TabPill
+                label="Cancelled"
+                active={tab === 'cancelled'}
+                onPress={() => setTab('cancelled')}
+              />
 
+            </View>
 
-          onRefresh={
-            onRefresh
-          }
+            {/* Loading */}
+            {loading ? (
 
-        />
+              <View
+                style={{
+                  flex: 1,
+                  paddingTop: 24,
+                  alignItems: 'center',
+                }}
+              >
+                <ActivityIndicator
+                  size="small"
+                  color="#FFFFFF"
+                />
+              </View>
 
-      )}
+            ) : err ? (
+
+              /* Error */
+              <Text
+                style={{
+                  color: '#FCA5A5',
+                  textAlign: 'center',
+                  marginTop: 12,
+                  fontSize: 14,
+                  paddingHorizontal: 8,
+                  includeFontPadding: true,
+                }}
+              >
+                {err}
+              </Text>
+
+            ) : (
+
+              /* Booking List */
+              <FlatList
+                style={{
+                  flex: 1,
+                  backgroundColor: '#0D2545',
+                }}
+
+                data={filtered}
+
+                keyExtractor={(item, index) =>
+                  String(item?.booking_id ?? index)
+                }
+
+                renderItem={renderItem}
+
+                ItemSeparatorComponent={() => (
+                  <View style={{ height: 8 }} />
+                )}
+
+                contentContainerStyle={{
+                  flexGrow: 1,
+                  paddingVertical: 8,
+                  paddingBottom: 20,
+                  justifyContent:
+                    filtered.length === 0
+                      ? 'center'
+                      : 'flex-start',
+                }}
+
+                ListEmptyComponent={
+                  <Text
+                    style={{
+                      textAlign: 'center',
+                      color: '#CBD5E1',
+                      fontSize: 14,
+                      marginTop: 16,
+                      paddingHorizontal: 12,
+                      includeFontPadding: true,
+                    }}
+                  >
+                    No bookings found.
+                  </Text>
+                }
+
+                refreshing={refreshing}
+
+                onRefresh={onRefresh}
+
+                showsVerticalScrollIndicator={true}
+              />
+
+            )}
+
+          </>
+
+        )}
+
+      </View>
+
+      {/* BluBus Footer */}
+      <View
+        style={{
+          backgroundColor: '#0D2545',
+          paddingVertical: 12,
+          paddingHorizontal: 12,
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
+
+        <Text
+          style={{
+            fontSize: 12,
+            color: '#CBD5E1',
+            textAlign: 'center',
+            includeFontPadding: true,
+            width: '100%',
+          }}
+        >
+          © BluBus · Travel made simple
+        </Text>
+
+      </View>
 
     </View>
-
   );
 }
 
@@ -1208,301 +1291,42 @@ function TabPill({
   active: boolean;
   onPress: () => void;
 }) {
-
   return (
-
     <TouchableOpacity
-
-      onPress={
-        onPress
-      }
-
+      onPress={onPress}
       activeOpacity={0.8}
-
-      style={[
-        styles.pill,
-
-        {
-          backgroundColor:
-            active
-              ? '#0b73ff'
-              : '#e8f0ff',
-
-          borderColor:
-            active
-              ? '#0b73ff'
-              : '#bcd2ff',
-        },
-      ]}
+      style={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 48,
+        paddingVertical: 12,
+        paddingHorizontal: 4,
+        borderRadius: 30,
+        borderWidth: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: active
+          ? '#123B6D'
+          : '#FFFFFF',
+        borderColor: active
+          ? '#123B6D'
+          : '#DCE3EC',
+      }}
     >
-
       <Text
-
-        style={[
-          styles.pillText,
-
-          {
-            color:
-              active
-                ? '#fff'
-                : '#0b73ff',
-          },
-        ]}
+        style={{
+          fontWeight: '700',
+          fontSize: 13,
+          color: active
+            ? '#FFFFFF'
+            : '#102D50',
+          includeFontPadding: true,
+          textAlign: 'center',
+          width: '100%',
+        }}
       >
         {label}
       </Text>
-
     </TouchableOpacity>
-
   );
 }
-
-
-// ============================================================
-// STYLES
-// ============================================================
-
-const styles =
-  StyleSheet.create({
-
-    // --------------------------------------------------------
-    // MAIN CONTAINER
-    // --------------------------------------------------------
-
-    container: {
-      flex: 1,
-
-      backgroundColor:
-        '#f1f5f9',
-
-      paddingHorizontal:
-        12,
-
-      paddingTop:
-        12,
-    },
-
-
-    // --------------------------------------------------------
-    // TABS
-    // --------------------------------------------------------
-
-    tabs: {
-      flexDirection:
-        'row',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-
-      gap:
-        8,
-
-      marginBottom:
-        8,
-    },
-
-
-    // --------------------------------------------------------
-    // TAB BUTTON
-    // --------------------------------------------------------
-
-    pill: {
-      flex: 1,
-
-      paddingVertical:
-        14,
-
-      borderRadius:
-        30,
-
-      borderWidth:
-        2,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
-    },
-
-
-    // --------------------------------------------------------
-    // TAB TEXT
-    // --------------------------------------------------------
-
-    pillText: {
-      fontWeight:
-        '700',
-
-      fontSize:
-        20,
-    },
-
-
-    // --------------------------------------------------------
-    // BOOKING CARD
-    // --------------------------------------------------------
-
-    card: {
-      backgroundColor:
-        '#fff',
-
-      borderRadius:
-        12,
-
-      padding:
-        12,
-
-      marginHorizontal:
-        4,
-
-      shadowColor:
-        '#000',
-
-      shadowOpacity:
-        0.05,
-
-      shadowRadius:
-        8,
-
-      elevation:
-        1,
-    },
-
-
-    // --------------------------------------------------------
-    // ROW
-    // --------------------------------------------------------
-
-    row: {
-      flexDirection:
-        'row',
-
-      alignItems:
-        'flex-start',
-    },
-
-
-    // --------------------------------------------------------
-    // LEFT TEXT
-    // --------------------------------------------------------
-
-    titleLeft: {
-      flex: 1,
-
-      fontWeight:
-        '700',
-    },
-
-
-    // --------------------------------------------------------
-    // RIGHT TEXT
-    // --------------------------------------------------------
-
-    rightStrong: {
-      minWidth:
-        80,
-
-      textAlign:
-        'right',
-
-      fontWeight:
-        '800',
-
-      fontSize:
-        13,
-    },
-
-
-    // --------------------------------------------------------
-    // MUTED TEXT
-    // --------------------------------------------------------
-
-    muted: {
-      flex: 1,
-
-      color:
-        '#475569',
-    },
-
-
-    // --------------------------------------------------------
-    // EMPTY
-    // --------------------------------------------------------
-
-    empty: {
-      textAlign:
-        'center',
-
-      color:
-        '#64748b',
-
-      marginTop:
-        16,
-    },
-
-
-    // --------------------------------------------------------
-    // EMPTY LIST
-    // --------------------------------------------------------
-
-    emptyList: {
-      flexGrow:
-        1,
-
-      justifyContent:
-        'center',
-
-      alignItems:
-        'center',
-
-      paddingBottom:
-        100,
-    },
-
-
-    // --------------------------------------------------------
-    // LIST CONTENT
-    // --------------------------------------------------------
-
-    listContent: {
-      paddingVertical:
-        8,
-
-      paddingBottom:
-        20,
-    },
-
-
-    // --------------------------------------------------------
-    // LOADING
-    // --------------------------------------------------------
-
-    loadingContainer: {
-      paddingTop:
-        24,
-
-      alignItems:
-        'center',
-    },
-
-
-    // --------------------------------------------------------
-    // ERROR
-    // --------------------------------------------------------
-
-    error: {
-      color:
-        'red',
-
-      textAlign:
-        'center',
-
-      marginTop:
-        12,
-    },
-
-  });

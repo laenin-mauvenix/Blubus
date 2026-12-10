@@ -141,26 +141,117 @@ export default function BookTicketScreen({ navigation }: Props) {
   );
 
   return (
+ 	<View style={{ flex: 1, backgroundColor: '#0D2545' }}>
+
+    {/* Header */}
+    <View
+      style={{
+        backgroundColor: '#FFFFFF',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingVertical: 16,
+      }}
+    >
+      <Text
+        style={{
+          fontSize: 24,
+          fontWeight: '700',
+          fontFamily: Platform.OS === 'android'
+            ? 'sans-serif'
+            : undefined,
+          color: '#102D50',
+          includeFontPadding: true,
+          flex: 1,
+          paddingRight: 10,
+          textAlign: 'left',
+        }}
+      >
+        BluBus
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 11,
+          color: '#64748B',
+          flex: 1,
+          textAlign: 'right',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        Your journey, our priority
+      </Text>
+    </View>
     <ScrollView
-      style={{ flex: 1, backgroundColor: '#f1f5f9' }}
-      contentContainerStyle={{ padding: 16 }}
+      style={{ flex: 1, backgroundColor: '#0D2545' }}
+      contentContainerStyle={{ flexGrow: 1, padding: 16 }}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} 
+		   colors={['#123B6D']}
+          tintColor="#FFFFFF"
+		/>
       }
     >
-      <View style={{ backgroundColor: '#fff', borderRadius: 16, padding: 16, marginBottom: 12 }}>
-        <Text style={{ fontWeight: '800', fontSize: 22, marginBottom: 12 }}>
-          Welcome to BluBus
-        </Text>
-        
-        <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 12 }}>
-          Search Buses
-        </Text>
+      <View
+		  style={{
+			backgroundColor: '#FFFFFF',
+			borderRadius: 16,
+			padding: 16,
+			marginBottom: 12,
+			width: '100%',
+		  }}
+		>
+		  <Text
+			style={{
+			  fontWeight: '800',
+			  fontSize: 22,
+			  marginBottom: 12,
+			  color: '#102D50',
+			  width: '100%',
+			  includeFontPadding: true,
+			  paddingRight: 6,
+			}}
+		  >
+			Welcome to BluBus
+		  </Text>
 
-        <Text style={{ fontWeight: '600' }}>From</Text>
+		  <Text
+			style={{
+			  fontWeight: '700',
+			  fontSize: 16,
+			  marginBottom: 12,
+			  color: '#102D50',
+			  width: '100%',
+			  includeFontPadding: true,
+			  paddingRight: 6,
+			}}
+		  >
+			Search Buses
+		  </Text>
+
+        <Text style={{
+		  fontWeight: '600',
+		  fontSize: 14,
+		  color: '#102D50',
+		  marginBottom: 6,
+		  width: '100%',
+		  includeFontPadding: true,
+		  paddingRight: 4,
+		}}>From</Text>
 
         {/* ✅ CHANGED ONLY THIS DROPDOWN: From (type-ahead) */}
-        <View style={{ borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 10, marginBottom: 10, overflow: 'hidden' }}>
+        <View
+		  style={{
+			borderWidth: 1,
+			borderColor: '#DCE3EC',
+			borderRadius: 10,
+			marginBottom: 10,
+			backgroundColor: '#F3F6FA',
+			width: '100%',
+		  }}
+		>
           <TextInput
             value={sourceQuery}
             placeholder="Select source"
@@ -173,7 +264,16 @@ export default function BookTicketScreen({ navigation }: Props) {
               setShowSourceList(true);
               setShowDestinationList(false);
             }}
-            style={{ paddingHorizontal: 12, paddingVertical: 12 }}
+            style={{
+			  paddingHorizontal: 12,
+			  paddingVertical: 12,
+			  color: '#102D50',
+			  fontSize: 14,
+			  width: '100%',
+			  minHeight: 48,
+			  includeFontPadding: true,
+			}}
+			placeholderTextColor="#64748B"
           />
 
           {showSourceList && sourceQuery !== '' && (
@@ -191,12 +291,30 @@ export default function BookTicketScreen({ navigation }: Props) {
                     }}
                     style={{ paddingHorizontal: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}
                   >
-                    <Text>{item}</Text>
+                    <Text
+					  style={{
+						color: '#102D50',
+						fontSize: 14,
+						width: '100%',
+						includeFontPadding: true,
+						paddingRight: 4,
+					  }}
+					>
+					  {item}
+					</Text>
                   </Pressable>
                 )}
                 ListEmptyComponent={
                   <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}>
-                    <Text>No matches</Text>
+                    <Text
+					  style={{
+						color: '#64748B',
+						width: '100%',
+						includeFontPadding: true,
+					  }}
+					>
+					  No matches
+					</Text>
                   </View>
                 }
               />
@@ -204,10 +322,27 @@ export default function BookTicketScreen({ navigation }: Props) {
           )}
         </View>
 
-        <Text style={{ fontWeight: '600' }}>To</Text>
+        <Text style={{
+		  fontWeight: '600',
+		  fontSize: 14,
+		  color: '#102D50',
+		  marginBottom: 6,
+		  width: '100%',
+		  includeFontPadding: true,
+		  paddingRight: 4,
+		}}>To</Text>
 
         {/* ✅ CHANGED ONLY THIS DROPDOWN: To (type-ahead) */}
-        <View style={{ borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 10, marginBottom: 10, overflow: 'hidden' }}>
+        <View
+		  style={{
+			borderWidth: 1,
+			borderColor: '#DCE3EC',
+			borderRadius: 10,
+			marginBottom: 10,
+			backgroundColor: '#F3F6FA',
+			width: '100%',
+		  }}
+		>
           <TextInput
             value={destinationQuery}
             placeholder="Select destination"
@@ -220,7 +355,16 @@ export default function BookTicketScreen({ navigation }: Props) {
               setShowDestinationList(true);
               setShowSourceList(false);
             }}
-            style={{ paddingHorizontal: 12, paddingVertical: 12 }}
+            style={{
+			  paddingHorizontal: 12,
+			  paddingVertical: 12,
+			  color: '#102D50',
+			  fontSize: 14,
+			  width: '100%',
+			  minHeight: 48,
+			  includeFontPadding: true,
+			}}
+			placeholderTextColor="#64748B"
           />
 
           {showDestinationList && destinationQuery !== '' && (
@@ -238,12 +382,30 @@ export default function BookTicketScreen({ navigation }: Props) {
                     }}
                     style={{ paddingHorizontal: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}
                   >
-                    <Text>{item}</Text>
+                    <Text
+					  style={{
+						color: '#102D50',
+						fontSize: 14,
+						width: '100%',
+						includeFontPadding: true,
+						paddingRight: 4,
+					  }}
+					>
+					  {item}
+					</Text>
                   </Pressable>
                 )}
                 ListEmptyComponent={
                   <View style={{ paddingHorizontal: 12, paddingVertical: 12 }}>
-                    <Text>No matches</Text>
+                    <Text
+					  style={{
+						color: '#64748B',
+						width: '100%',
+						includeFontPadding: true,
+					  }}
+					>
+					  No matches
+					</Text>
                   </View>
                 }
               />
@@ -251,19 +413,43 @@ export default function BookTicketScreen({ navigation }: Props) {
           )}
         </View>
 
-        <Text style={{ fontWeight: '600' }}>Travel Date</Text>
+        <Text style={{
+		  fontWeight: '600',
+		  fontSize: 14,
+		  color: '#102D50',
+		  marginBottom: 6,
+		  width: '100%',
+		  includeFontPadding: true,
+		  paddingRight: 4,
+		}}>Travel Date</Text>
         <TouchableOpacity
-          onPress={() => setShowDP(true)}
-          style={{
-            borderWidth: 1,
-            borderColor: '#cbd5e1',
-            borderRadius: 10,
-            padding: 12,
-            marginBottom: 12,
-          }}
-        >
-          <Text>{travelDate ? travelDate.toISOString().slice(0, 10) : 'Select date'}</Text>
-        </TouchableOpacity>
+		  onPress={() => setShowDP(true)}
+		  style={{
+			borderWidth: 1,
+			borderColor: '#DCE3EC',
+			borderRadius: 10,
+			padding: 12,
+			marginBottom: 12,
+			backgroundColor: '#F3F6FA',
+			width: '100%',
+			minHeight: 48,
+			justifyContent: 'center',
+		  }}
+		>
+		  <Text
+			style={{
+			  color: travelDate ? '#102D50' : '#64748B',
+			  fontSize: 14,
+			  width: '100%',
+			  includeFontPadding: true,
+			  paddingRight: 4,
+			}}
+		  >
+			{travelDate
+			  ? travelDate.toISOString().slice(0, 10)
+			  : 'Select date'}
+		  </Text>
+		</TouchableOpacity>
 
         {showDP && (
           <DateTimePicker
@@ -279,37 +465,73 @@ export default function BookTicketScreen({ navigation }: Props) {
         )}
 
         <TouchableOpacity
-          onPress={onSearch}
-          disabled={!source || !destination || !travelDate}
+		  onPress={onSearch}
+		  disabled={!source || !destination || !travelDate}
+		  style={{
+			backgroundColor:
+			  !source || !destination || !travelDate
+				? '#94A3B8'
+				: '#123B6D',
+
+			padding: 14,
+			paddingHorizontal: 20,
+			borderRadius: 12,
+			alignItems: 'center',
+			justifyContent: 'center',
+			alignSelf: 'stretch',
+			width: '100%',
+			minHeight: 48,
+		  }}
+		>
+		  {loading ? (
+			<ActivityIndicator color="#FFFFFF" />
+		  ) : (
+			<Text
+			  style={{
+				color: '#FFFFFF',
+				fontWeight: '700',
+				fontSize: 16,
+				fontFamily: Platform.OS === 'android'
+				  ? 'sans-serif'
+				  : undefined,
+				includeFontPadding: true,
+				width: '100%',
+				textAlign: 'center',
+				paddingHorizontal: 10,
+			  }}
+			>
+			  Search
+			</Text>
+		  )}
+		</TouchableOpacity>
+      </View>
+	  
+	  {/* Footer */}
+      <View
+        style={{
+          marginTop: 'auto',
+          paddingTop: 20,
+          paddingBottom: 8,
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
+        <Text
           style={{
-            backgroundColor: !source || !destination || !travelDate ? '#94a3b8' : '#0b73ff',
-            padding: 14,
-            paddingHorizontal: 20,
-            borderRadius: 12,
-            alignItems: 'center',
-            justifyContent: 'center',
-            alignSelf: 'stretch',
-            minHeight: 48,
+            fontSize: 12,
+            color: '#CBD5E1',
+            textAlign: 'center',
+            includeFontPadding: true,
+            width: '100%',
+            paddingHorizontal: 8,
           }}
         >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text
-              style={{
-                color: '#fff',
-                fontWeight: '700',
-                fontSize: 16,
-                fontFamily: 'Roboto-Bold',
-                lineHeight: 20,
-                paddingRight: 2,
-              }}
-            >
-              Search
-            </Text>
-          )}
-        </TouchableOpacity>
+          © BluBus · Travel made simple
+        </Text>
       </View>
     </ScrollView>
+	
+	
+  </View>
   );
 }

@@ -181,143 +181,641 @@ export default function TicketCancelScreen({ route, navigation }: Props) {
     vehicle_model:  t.vehicle_model  ?? pb.vehicle_model  ?? '',
   };
 
-  return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#f1f5f9' }} contentContainerStyle={{ padding: 16, gap: 12 }}>
-      {/* Summary */}
-      <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12 }}>
-        <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 6 }}>Trip Summary</Text>
-        <Line label="Booking ID" value={bookingId} />
-        <Line label="Source" value={trip.source_locn} />
-        <Line label="Destination" value={trip.dest_locn} />
-        <Line label="Departure Date" value={fmtDate(trip.departure_date || trip.departure_time)} />
-        <Line label="Departure Time" value={fmtTime(trip.departure_time)} />
-        <Line label="Arrival Date" value={fmtDate(trip.arrival_date || trip.arrival_time)} />
-        <Line label="Arrival Time" value={fmtTime(trip.arrival_time)} />
-        <Line label="Service No" value={trip.service_no} />
-        <Line label="Service Type" value={trip.service_type} />
-        <Line label="AC Coach" value={String(trip.ac_coach)} />
-        <Line label="Trip No" value={String(trip.trip_id)} />
-        <Line label="Reg. Number" value={trip.reg_number} />
-        <Line label="Vehicle" value={[trip.vehicle_make, trip.vehicle_model].filter(Boolean).join(' - ')} />
-      </View>
+    return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: '#0D2545',
+      }}
+    >
 
-      {/* Title */}
-      <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12 }}>
-        <Text style={{ fontWeight: '700', fontSize: 16 }}>Select Passengers to Cancel</Text>
-      </View>
+      {/* BluBus Header */}
+      <View
+        style={{
+          backgroundColor: '#FFFFFF',
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 10,
+          paddingVertical: 14,
+          minHeight: 54,
+          width: '100%',
+        }}
+      >
 
-      {/* Passenger cards (tap to select) */}
-      <View style={{ gap: 8 }}>
-        {loading ? (
-          <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12, alignItems: 'center' }}>
-            <ActivityIndicator />
-          </View>
-        ) : err ? (
-          <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12 }}>
-            <Text style={{ color: 'red' }}>{err}</Text>
-          </View>
-        ) : passengers.length === 0 ? (
-          <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12 }}>
-            <Text>No passenger records.</Text>
-          </View>
-        ) : (
-          passengers.map((p, idx) => {
-            const cancelled = isPassengerCancelled(p);
-            const checked = selected.has(p.ticket_id);
-            return (
-              <TouchableOpacity
-                key={`${p.ticket_id ?? p.seat_no ?? idx}`}
-                activeOpacity={cancelled ? 1 : 0.9}
-                onPress={() => toggleOne(p)}
-                style={{
-                  backgroundColor: cancelled ? '#f8fafc' : checked ? '#f0f7ff' : '#fff',
-                  borderRadius: 12,
-                  padding: 12,
-                  borderWidth: cancelled ? 1 : checked ? 1.5 : 1,
-                  borderColor: cancelled ? '#e5e7eb' : checked ? '#0b73ff' : '#e9eef6',
-                  opacity: cancelled ? 0.6 : 1,
-                }}
-              >
-                {/* small badge for cancelled */}
-                {cancelled ? (
-                  <View
-                    style={{
-                      alignSelf: 'flex-start',
-                      backgroundColor: '#ef4444',
-                      borderRadius: 6,
-                      paddingHorizontal: 8,
-                      paddingVertical: 2,
-                      marginBottom: 6,
-                    }}
-                  >
-                    <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12, lineHeight: 14, fontFamily:'Roboto-Bold' }}>Cancelled</Text>
-                  </View>
-                ) : null}
-
-                {/* details (same style as TicketDetailsScreen rows) */}
-                <Row label="Ticket ID" value={String(p.ticket_id ?? '')} />
-                <Row label="Passenger Name" value={p.passenger_name ?? ''} />
-                <Row label="Seat No" value={String(p.seat_no ?? '')} />
-                <Row label="Age" value={String(p.age ?? '')} />
-                <Row label="Gender" value={p.gender ?? ''} />
-                <Row label="Ticket Status" value={p.ticket_status ?? 'Confirmed'} />
-              </TouchableOpacity>
-            );
-          })
-        )}
-      </View>
-
-      {/* Bottom actions */}
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <TouchableOpacity
-          onPress={handleConfirmCancel}
-          disabled={selected.size === 0 || submitting}
+        <Text
           style={{
-            backgroundColor: selected.size === 0 ? '#9abcf9' : '#ef4444',
-            padding: 14,
-            borderRadius: 12,
-            alignItems: 'center',
             flex: 1,
-            opacity: submitting ? 0.6 : 1,
+            minWidth: 0,
+            fontSize: 17,
+            fontWeight: '700',
+            color: '#102D50',
+            includeFontPadding: true,
+            textAlign: 'left',
+            paddingRight: 4,
           }}
         >
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16, fontFamily: 'Roboto-Bold', lineHeight: 20, paddingRight: 2 }}>
-            {submitting ? 'Cancelling…' : 'Cancel Ticket\u00A0'}
-          </Text>
-        </TouchableOpacity>
+          BluBus
+        </Text>
+
+        <Text
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontSize: 14,
+            fontWeight: '700',
+            color: '#102D50',
+            includeFontPadding: true,
+            textAlign: 'center',
+          }}
+        >
+          Bookings
+        </Text>
+
+        <Text
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontSize: 9,
+            color: '#64748B',
+            includeFontPadding: true,
+            textAlign: 'right',
+            paddingLeft: 4,
+          }}
+        >
+          Your journey, our priority
+        </Text>
+
+      </View>
+
+      {/* Cancel Tickets Header */}
+      <View
+        style={{
+          backgroundColor: '#FFFFFF',
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: 12,
+          paddingVertical: 6,
+          borderTopWidth: 1,
+          borderColor: '#DCE3EC',
+          gap: 10,
+          width: '100%',
+        }}
+      >
 
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={{
-            backgroundColor: '#6c757d',
-            padding: 14,
-            borderRadius: 12,
+            minWidth: 44,
+            minHeight: 44,
             alignItems: 'center',
-            flex: 1,
+            justifyContent: 'center',
           }}
         >
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16, lineHeight: 20, paddingRight: 2 }}>
-            {'Back\u00A0'}
+          <Text
+            style={{
+              fontSize: 24,
+              color: '#102D50',
+              includeFontPadding: true,
+            }}
+          >
+            {'\u2190'}
           </Text>
         </TouchableOpacity>
-      </View>
-    </ScrollView>
-  );
-}
 
-function Line({ label, value }: { label: string; value?: string }) {
-  return (
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 6 }}>
-      <Text style={{ width: 140, fontWeight: '700' }}>{label}:</Text>
-      <Text style={{ flex: 1 }}>{value ?? ''}</Text>
+        <Text
+          style={{
+            flex: 1,
+            minWidth: 0,
+            fontSize: 17,
+            fontWeight: '700',
+            color: '#102D50',
+            includeFontPadding: true,
+          }}
+        >
+          Cancel Tickets
+        </Text>
+
+      </View>
+
+      {/* Main Content */}
+      <ScrollView
+        style={{
+          flex: 1,
+          backgroundColor: '#0D2545',
+        }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          padding: 16,
+          gap: 12,
+        }}
+        showsVerticalScrollIndicator={true}
+      >
+
+        {/* Trip Summary */}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 12,
+            padding: 12,
+            width: '100%',
+          }}
+        >
+
+          <Text
+            style={{
+              fontWeight: '700',
+              fontSize: 16,
+              color: '#102D50',
+              marginBottom: 8,
+              includeFontPadding: true,
+              width: '100%',
+            }}
+          >
+            Trip Summary
+          </Text>
+
+          <Line
+            label="Booking ID"
+            value={bookingId}
+          />
+
+          <Line
+            label="Source"
+            value={trip.source_locn}
+          />
+
+          <Line
+            label="Destination"
+            value={trip.dest_locn}
+          />
+
+          <Line
+            label="Departure Date"
+            value={fmtDate(
+              trip.departure_date || trip.departure_time
+            )}
+          />
+
+          <Line
+            label="Departure Time"
+            value={fmtTime(trip.departure_time)}
+          />
+
+          <Line
+            label="Arrival Date"
+            value={fmtDate(
+              trip.arrival_date || trip.arrival_time
+            )}
+          />
+
+          <Line
+            label="Arrival Time"
+            value={fmtTime(trip.arrival_time)}
+          />
+
+          <Line
+            label="Service No"
+            value={trip.service_no}
+          />
+
+          <Line
+            label="Service Type"
+            value={trip.service_type}
+          />
+
+          <Line
+            label="AC Coach"
+            value={String(trip.ac_coach)}
+          />
+
+          <Line
+            label="Trip No"
+            value={String(trip.trip_id)}
+          />
+
+          <Line
+            label="Reg. Number"
+            value={trip.reg_number}
+          />
+
+          <Line
+            label="Vehicle"
+            value={[
+              trip.vehicle_make,
+              trip.vehicle_model,
+            ].filter(Boolean).join(' - ')}
+          />
+
+        </View>
+
+        {/* Title */}
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 12,
+            padding: 12,
+            width: '100%',
+          }}
+        >
+
+          <Text
+            style={{
+              fontWeight: '700',
+              fontSize: 16,
+              color: '#102D50',
+              includeFontPadding: true,
+              width: '100%',
+            }}
+          >
+            Select Passengers to Cancel
+          </Text>
+
+        </View>
+
+        {/* Passenger Cards */}
+        <View
+          style={{
+            gap: 8,
+            width: '100%',
+          }}
+        >
+
+          {loading ? (
+
+            <View
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: 12,
+                padding: 12,
+                alignItems: 'center',
+                width: '100%',
+              }}
+            >
+              <ActivityIndicator color="#123B6D" />
+            </View>
+
+          ) : err ? (
+
+            <View
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: 12,
+                padding: 12,
+                width: '100%',
+              }}
+            >
+              <Text
+                style={{
+                  color: '#B91C1C',
+                  includeFontPadding: true,
+                  width: '100%',
+                }}
+              >
+                {err}
+              </Text>
+            </View>
+
+          ) : passengers.length === 0 ? (
+
+            <View
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: 12,
+                padding: 12,
+                width: '100%',
+              }}
+            >
+              <Text
+                style={{
+                  color: '#475569',
+                  includeFontPadding: true,
+                  width: '100%',
+                }}
+              >
+                No passenger records.
+              </Text>
+            </View>
+
+          ) : (
+
+            passengers.map((p, idx) => {
+
+              const cancelled = isPassengerCancelled(p);
+              const checked = selected.has(p.ticket_id);
+
+              return (
+
+                <TouchableOpacity
+                  key={`${p.ticket_id ?? p.seat_no ?? idx}`}
+                  activeOpacity={cancelled ? 1 : 0.9}
+                  onPress={() => toggleOne(p)}
+                  style={{
+                    backgroundColor: cancelled
+                      ? '#F1F5F9'
+                      : checked
+                      ? '#DBEAFE'
+                      : '#FFFFFF',
+
+                    borderRadius: 12,
+                    padding: 12,
+
+                    borderWidth: cancelled
+                      ? 1
+                      : checked
+                      ? 1.5
+                      : 1,
+
+                    borderColor: cancelled
+                      ? '#DCE3EC'
+                      : checked
+                      ? '#123B6D'
+                      : '#DCE3EC',
+
+                    opacity: cancelled ? 0.6 : 1,
+                    width: '100%',
+                  }}
+                >
+
+                  {/* Cancelled Badge */}
+                  {cancelled ? (
+
+                    <View
+                      style={{
+                        alignSelf: 'flex-start',
+                        backgroundColor: '#B91C1C',
+                        borderRadius: 6,
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                        marginBottom: 8,
+                        maxWidth: '100%',
+                      }}
+                    >
+
+                      <Text
+                        style={{
+                          color: '#FFFFFF',
+                          fontWeight: '700',
+                          fontSize: 12,
+                          includeFontPadding: true,
+                        }}
+                      >
+                        Cancelled
+                      </Text>
+
+                    </View>
+
+                  ) : null}
+
+                  {/* Passenger Details */}
+                  <Row
+                    label="Ticket ID"
+                    value={String(p.ticket_id ?? '')}
+                  />
+
+                  <Row
+                    label="Passenger Name"
+                    value={p.passenger_name ?? ''}
+                  />
+
+                  <Row
+                    label="Seat No"
+                    value={String(p.seat_no ?? '')}
+                  />
+
+                  <Row
+                    label="Age"
+                    value={String(p.age ?? '')}
+                  />
+
+                  <Row
+                    label="Gender"
+                    value={p.gender ?? ''}
+                  />
+
+                  <Row
+                    label="Ticket Status"
+                    value={p.ticket_status ?? 'Confirmed'}
+                  />
+
+                </TouchableOpacity>
+
+              );
+
+            })
+
+          )}
+
+        </View>
+
+        {/* Bottom Actions */}
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 10,
+            width: '100%',
+          }}
+        >
+
+          {/* Cancel Ticket Button */}
+          <TouchableOpacity
+            onPress={handleConfirmCancel}
+            disabled={selected.size === 0 || submitting}
+            style={{
+              backgroundColor: selected.size === 0
+                ? '#64748B'
+                : '#B91C1C',
+
+              paddingVertical: 14,
+              paddingHorizontal: 8,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flex: 1,
+              minWidth: 120,
+              minHeight: 48,
+              opacity: submitting ? 0.6 : 1,
+            }}
+          >
+
+            <Text
+              style={{
+                color: '#FFFFFF',
+                fontWeight: '700',
+                fontSize: 14,
+                includeFontPadding: true,
+                textAlign: 'center',
+                width: '100%',
+              }}
+            >
+              {submitting ? 'Cancelling…' : 'Cancel Ticket'}
+            </Text>
+
+          </TouchableOpacity>
+
+          {/* Back Button */}
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={{
+              backgroundColor: '#123B6D',
+              paddingVertical: 14,
+              paddingHorizontal: 8,
+              borderRadius: 12,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flex: 1,
+              minWidth: 100,
+              minHeight: 48,
+            }}
+          >
+
+            <Text
+              style={{
+                color: '#FFFFFF',
+                fontWeight: '700',
+                fontSize: 14,
+                includeFontPadding: true,
+                textAlign: 'center',
+                width: '100%',
+              }}
+            >
+              Back
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+        {/* BluBus Footer */}
+        <View
+          style={{
+            marginTop: 'auto',
+            paddingVertical: 12,
+            paddingHorizontal: 8,
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
+
+          <Text
+            style={{
+              fontSize: 12,
+              color: '#CBD5E1',
+              textAlign: 'center',
+              includeFontPadding: true,
+              width: '100%',
+            }}
+          >
+            © BluBus · Travel made simple
+          </Text>
+
+        </View>
+
+      </ScrollView>
+
     </View>
   );
 }
-function Row({ label, value }: { label: string; value?: string }) {
+
+
+/* Trip Summary */
+function Line({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string;
+}) {
   return (
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 4 }}>
-      <Text style={{ width: 140, fontWeight: '600', color: '#334155' }}>{label}</Text>
-      <Text style={{ flex: 1, color: '#111827' }}>{value ?? ''}</Text>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        marginBottom: 6,
+        width: '100%',
+      }}
+    >
+
+      <Text
+        style={{
+          flex: 0.9,
+          minWidth: 0,
+          fontWeight: '700',
+          fontSize: 13,
+          color: '#102D50',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {label}:
+      </Text>
+
+      <Text
+        style={{
+          flex: 1.1,
+          minWidth: 0,
+          fontSize: 13,
+          color: '#475569',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {value ?? ''}
+      </Text>
+
+    </View>
+  );
+}
+
+
+/* Passenger Details */
+function Row({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        marginBottom: 6,
+        width: '100%',
+      }}
+    >
+
+      <Text
+        style={{
+          flex: 0.9,
+          minWidth: 0,
+          fontWeight: '600',
+          fontSize: 13,
+          color: '#102D50',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {label}
+      </Text>
+
+      <Text
+        style={{
+          flex: 1.1,
+          minWidth: 0,
+          fontSize: 13,
+          color: '#475569',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {value ?? ''}
+      </Text>
+
     </View>
   );
 }

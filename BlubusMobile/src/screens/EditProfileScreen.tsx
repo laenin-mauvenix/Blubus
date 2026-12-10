@@ -9,7 +9,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { User } from '../types/User';
 import { ProfileStackParamList } from '../navigation/ProfileStack';
-import { API_BASE_URL } from '@env';
+
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
 //const API_BASE_URL = 'https://www.blubus.shop';
 
@@ -42,20 +43,36 @@ export default function EditProfileScreen({ route }: Props) {
   }, [routeUser]);
 
   useEffect(() => {
-    if (!user) return;
-    setFormData({
-      first_name: user.first_name || '',
-      last_name:  user.last_name  || '',
-      address:    user.address    || '',
-    });
+  if (!user) return;
 
-    const photo_url = user.photo_url;
-    if (photo_url) {
-      const abs = photo_url.startsWith('http') ? photo_url : `${API_BASE_URL}${photo_url}`;
-      const bust = user.last_updated_dttm ? `?v=${encodeURIComponent(String(user.last_updated_dttm))}` : '';
-      setPreview(abs + bust);
-    } else setPreview(null);
-  }, [user]);
+  setFormData({
+    first_name: user.first_name || '',
+    last_name: user.last_name || '',
+    address: user.address || '',
+  });
+
+  const photo_url = user.photo_url?.trim();
+
+if (photo_url) {
+  const baseUrl = API_BASE_URL?.replace(/\/+$/, '');
+
+  const abs = /^https?:\/\//i.test(photo_url)
+    ? photo_url
+    : baseUrl
+      ? `${baseUrl}/${photo_url.replace(/^\/+/, '')}`
+      : null;
+
+  console.log('Original photo URL:', photo_url);
+  console.log('API BASE URL:', API_BASE_URL);
+  console.log('Final photo URL:', abs);
+
+  setPreview(abs);
+} else {
+  console.log('Profile photo URL is missing');
+  setPreview(null);
+}
+
+}, [user]);
 
   const formatNameLine = useMemo(() => {
     const a = (formData.first_name || '').trim();
@@ -135,140 +152,634 @@ export default function EditProfileScreen({ route }: Props) {
     }
   };
 
-  if (!user) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Text>Loading…</Text>
-      </View>
-    );
-  }
-
+ if (!user) {
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        {preview ? (
-          <Image source={{ uri: preview }} style={styles.avatar} resizeMode="cover" />
-        ) : (
-          <View style={[styles.avatar, styles.avatarFallback]}>
-            <Text style={{ fontSize: 22, fontWeight: '700' }}>
-              {(formData.first_name?.[0] || '').toUpperCase()}
-              {(formData.last_name?.[0]  || '').toUpperCase()}
-            </Text>
-          </View>
-        )}
-
-        <View style={{ alignItems: 'center' }}>
-          <Text style={styles.name}>{formatNameLine}</Text>
-          <Text style={styles.subtext}>{user.user_role || 'User'} • ID: {user.user_id}</Text>
-        </View>
-      </View>
-
-      {/* Photo controls */}
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Photo</Text>
-        <View style={styles.photoRow}>
-          <Pressable style={styles.primaryBtn} onPress={onPickFile}>
-            <Text style={styles.btnText}>Add / Replace</Text>
-          </Pressable>
-          <Pressable style={styles.grayBtn} onPress={onRemovePhoto}>
-            <Text style={styles.btnText}>Remove</Text>
-          </Pressable>
-        </View>
-        <Text style={styles.hint}>JPG/PNG/WebP, up to 3 MB</Text>
-      </View>
-
-      {/* Editable details */}
-      <View style={styles.card}>
-        <RowEdit label="First Name" value={formData.first_name} onChangeText={(t) => handleChange('first_name', t)} />
-        <RowEdit label="Last Name"  value={formData.last_name}  onChangeText={(t) => handleChange('last_name', t)} />
-        <RowEdit label="Address"    value={formData.address}    onChangeText={(t) => handleChange('address', t)} multiline />
-        <RowStatic label="Email"  value={user.email} />
-        <RowStatic label="Mobile" value={user.mobile} />
-        <RowStatic label="Gender" value={user.gender} />
-        <RowStatic label="DOB"    value={formatDate(user.dob)} />
-        <RowStatic label="User ID" value={user.user_id} />
-        <RowStatic label="Role"    value={user.user_role} />
-      </View>
-
-      <View style={styles.actions}>
-        <Pressable style={styles.primaryBtn} onPress={handleSubmit}>
-          <Text style={styles.btnText}>Save Changes</Text>
-        </Pressable>
-        <Pressable style={styles.grayBtn} onPress={() => navigation.replace('ProfileHome', { user })}>
-          <Text style={styles.btnText}>Cancel</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
-  );
-}
-
-function RowStatic({ label, value }: { label: string; value?: string }) {
-  return (
-    <View style={[styles.row]}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={[styles.value]}>{value || '—'}</Text>
+    <View style={styles.loadingContainer}>
+      <Text style={styles.loadingText}>Loading…</Text>
     </View>
   );
 }
 
-function RowEdit({
-  label, value, multiline, onChangeText,
-}: { label: string; value?: string; multiline?: boolean; onChangeText: (t: string) => void }) {
   return (
-    <View style={[styles.row, multiline && { alignItems: 'flex-start' }]}>
-      <Text style={styles.label}>{label}</Text>
+  <View style={styles.screen}>
+
+    {/* BluBus Header */}
+    <View style={styles.topHeader}>
+
+      <View style={styles.headerLeft}>
+
+        <Pressable
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+          accessibilityLabel="Go back"
+          accessibilityRole="button"
+        >
+          <Text style={styles.backIcon}>
+            {'\u2190'}
+          </Text>
+        </Pressable>
+
+        <Text style={styles.brand}>
+          BluBus
+        </Text>
+
+      </View>
+
+      <View style={styles.headerCenter}>
+        <Text style={styles.headerTitle}>
+          Edit Profile
+        </Text>
+      </View>
+
+      <View style={styles.headerRight}>
+        <Text style={styles.tagline}>
+          Your journey, our priority
+        </Text>
+      </View>
+
+    </View>
+
+    {/* Main Content */}
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={true}
+      keyboardShouldPersistTaps="handled"
+    >
+
+      {/* Profile Photo and Name */}
+      <View style={styles.header}>
+
+        {preview ? (
+          <Image
+		  source={{ uri: preview }}
+		  style={styles.avatar}
+		  resizeMode="cover"
+		  onLoad={() => {
+			console.log('Profile photo loaded successfully');
+		  }}
+		  onError={(error) => {
+			console.log('Failed image URL:', preview);
+			console.log('Image error:', error.nativeEvent.error);
+		  }}
+		/>
+        ) : (
+          <View
+            style={[
+              styles.avatar,
+              styles.avatarFallback,
+            ]}
+          >
+            <Text style={styles.avatarText}>
+              {(formData.first_name?.[0] || '').toUpperCase()}
+              {(formData.last_name?.[0] || '').toUpperCase()}
+            </Text>
+          </View>
+        )}
+
+        <View style={styles.profileInfo}>
+
+          <Text style={styles.name}>
+            {formatNameLine}
+          </Text>
+
+          <Text style={styles.subtext}>
+            {user.user_role || 'User'} • ID: {user.user_id}
+          </Text>
+
+        </View>
+
+      </View>
+
+      {/* Photo Controls */}
+      <View style={styles.card}>
+
+        <Text style={styles.sectionTitle}>
+          Photo
+        </Text>
+
+        <View style={styles.photoRow}>
+
+          <Pressable
+            style={styles.primaryBtn}
+            onPress={onPickFile}
+          >
+            <Text style={styles.btnText}>
+              Add / Replace
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.grayBtn}
+            onPress={onRemovePhoto}
+          >
+            <Text style={styles.btnText}>
+              Remove
+            </Text>
+          </Pressable>
+
+        </View>
+
+        <Text style={styles.hint}>
+          JPG/PNG/WebP, up to 3 MB
+        </Text>
+
+      </View>
+
+      {/* Editable Details */}
+      <View style={styles.card}>
+
+        <RowEdit
+          label="First Name"
+          value={formData.first_name}
+          onChangeText={(t) =>
+            handleChange('first_name', t)
+          }
+        />
+
+        <RowEdit
+          label="Last Name"
+          value={formData.last_name}
+          onChangeText={(t) =>
+            handleChange('last_name', t)
+          }
+        />
+
+        <RowEdit
+          label="Address"
+          value={formData.address}
+          onChangeText={(t) =>
+            handleChange('address', t)
+          }
+          multiline
+        />
+
+        <RowStatic
+          label="Email"
+          value={user.email}
+        />
+
+        <RowStatic
+          label="Mobile"
+          value={user.mobile}
+        />
+
+        <RowStatic
+          label="Gender"
+          value={user.gender}
+        />
+
+        <RowStatic
+          label="DOB"
+          value={formatDate(user.dob)}
+        />
+
+        <RowStatic
+          label="User ID"
+          value={user.user_id}
+        />
+
+        <RowStatic
+          label="Role"
+          value={user.user_role}
+        />
+
+      </View>
+
+      {/* Save and Cancel Buttons */}
+      <View style={styles.actions}>
+
+        <Pressable
+          style={styles.primaryBtn}
+          onPress={handleSubmit}
+        >
+          <Text style={styles.btnText}>
+            Save Changes
+          </Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.grayBtn}
+          onPress={() =>
+            navigation.replace('ProfileHome', { user })
+          }
+        >
+          <Text style={styles.btnText}>
+            Cancel
+          </Text>
+        </Pressable>
+
+      </View>
+
+      {/* BluBus Footer */}
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>
+          © BluBus · Travel made simple
+        </Text>
+      </View>
+
+    </ScrollView>
+
+  </View>
+);
+}
+function RowStatic({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string;
+}) {
+  return (
+    <View style={styles.row}>
+
+      <Text style={styles.label}>
+        {label}
+      </Text>
+
+      <Text style={styles.value}>
+        {value || '—'}
+      </Text>
+
+    </View>
+  );
+}
+function RowEdit({
+  label,
+  value,
+  multiline,
+  onChangeText,
+}: {
+  label: string;
+  value?: string;
+  multiline?: boolean;
+  onChangeText: (t: string) => void;
+}) {
+  return (
+    <View
+      style={[
+        styles.row,
+        multiline && styles.multilineRow,
+      ]}
+    >
+
+      <Text style={styles.label}>
+        {label}
+      </Text>
+
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        style={[styles.input, multiline && { height: 80, textAlignVertical: 'top' }]}
+        style={[
+          styles.input,
+          multiline && styles.multilineInput,
+        ]}
         placeholder={label}
+        placeholderTextColor="#64748B"
         multiline={!!multiline}
       />
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, alignItems: 'center', gap: 12, backgroundColor: '#f1f5f9' },
-  header: { alignItems: 'center', gap: 8 },
-  avatar: { width: 120, height: 120, borderRadius: 60, backgroundColor: '#e2e8f0' },
-  avatarFallback: { alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 22, fontWeight: '700', fontFamily:'Roboto-Bold', lineHeight: 20, paddingRight: 2, },
-  subtext: { fontSize: 14, color: '#555' },
 
-  sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 8, color: '#0f182a' },
-  photoRow: { flexDirection: 'row', gap: 10 },
-  primaryBtn: { backgroundColor: '#1677ff', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 8 },
-  grayBtn: { backgroundColor: '#6c757d', paddingVertical: 10, paddingHorizontal: 14, borderRadius: 8 },
-  btnText: { color: '#fff', fontWeight: '600', fontFamily:'Roboto-Bold', lineHeight: 20, paddingRight: 2, },
-  hint: { color: '#5b6b86', fontSize: 12, marginTop: 6 },
+  // Main Screen
+  screen: {
+    flex: 1,
+    backgroundColor: '#0D2545',
+  },
 
+  // BluBus Header
+  topHeader: {
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+    minHeight: 60,
+    width: '100%',
+    borderBottomWidth: 1,
+    borderBottomColor: '#DCE3EC',
+  },
+
+  headerLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  headerCenter: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'stretch',
+    justifyContent: 'center',
+  },
+
+  headerRight: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'stretch',
+    justifyContent: 'center',
+  },
+
+  backButton: {
+    width: 44,
+    minHeight: 44,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  backIcon: {
+    fontSize: 22,
+    color: '#102D50',
+    includeFontPadding: true,
+    textAlign: 'center',
+    width: '100%',
+  },
+
+  brand: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#102D50',
+    includeFontPadding: true,
+    textAlign: 'left',
+    paddingRight: 4,
+  },
+
+  headerTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#102D50',
+    includeFontPadding: true,
+    textAlign: 'center',
+    width: '100%',
+    paddingHorizontal: 4,
+  },
+
+  tagline: {
+    fontSize: 9,
+    color: '#64748B',
+    includeFontPadding: true,
+    textAlign: 'right',
+    width: '100%',
+    paddingLeft: 4,
+  },
+
+  // ScrollView
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#0D2545',
+  },
+
+  container: {
+    flexGrow: 1,
+    padding: 16,
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#0D2545',
+  },
+
+  // Profile Section
+  header: {
+    alignItems: 'center',
+    gap: 8,
+    width: '100%',
+  },
+
+  profileInfo: {
+    alignItems: 'center',
+    width: '100%',
+    paddingHorizontal: 6,
+    gap: 4,
+  },
+
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+
+  avatarFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  avatarText: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#102D50',
+    includeFontPadding: true,
+    textAlign: 'center',
+    width: '100%',
+  },
+
+  name: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    includeFontPadding: true,
+    textAlign: 'center',
+    width: '100%',
+    paddingHorizontal: 6,
+  },
+
+  subtext: {
+    fontSize: 13,
+    color: '#CBD5E1',
+    includeFontPadding: true,
+    textAlign: 'center',
+    width: '100%',
+    paddingHorizontal: 4,
+  },
+
+  // White Cards
   card: {
     width: '100%',
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: '#DCE3EC',
     padding: 14,
     gap: 10,
   },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  label: { fontWeight: '600', color: '#333', width: 120 },
-  value: { flex: 1, textAlign: 'right', color: '#111' },
-  input: {
-    flex: 1,
-    textAlign: 'right',
-    color: '#111',
-    borderWidth: 1,
-    borderColor: '#d8e0ef',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    backgroundColor: '#fff',
-  },
-  actions: { width: '100%', flexDirection: 'row', gap: 10, justifyContent: 'flex-end', marginTop: 4 },
-});
 
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 4,
+    color: '#102D50',
+    includeFontPadding: true,
+    width: '100%',
+  },
+
+  // Photo Buttons Container
+  photoRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    width: '100%',
+  },
+
+  // Primary Buttons
+  primaryBtn: {
+    flex: 1,
+    minWidth: 120,
+    minHeight: 48,
+    backgroundColor: '#123B6D',
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#41658D',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // Secondary Buttons
+  grayBtn: {
+    flex: 1,
+    minWidth: 100,
+    minHeight: 48,
+    backgroundColor: '#64748B',
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  btnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 14,
+    includeFontPadding: true,
+    textAlign: 'center',
+    width: '100%',
+    paddingHorizontal: 4,
+  },
+
+  hint: {
+    color: '#64748B',
+    fontSize: 12,
+    marginTop: 6,
+    includeFontPadding: true,
+    width: '100%',
+  },
+
+  // Details Row
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    width: '100%',
+  },
+
+  multilineRow: {
+    alignItems: 'flex-start',
+  },
+
+  // Details Label
+  label: {
+    flex: 0.8,
+    minWidth: 0,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#102D50',
+    includeFontPadding: true,
+    paddingRight: 4,
+  },
+
+  // Read-only Values
+  value: {
+    flex: 1.2,
+    minWidth: 0,
+    fontSize: 13,
+    textAlign: 'right',
+    color: '#475569',
+    includeFontPadding: true,
+    paddingRight: 4,
+  },
+
+  // Editable Input Fields
+  input: {
+    flex: 1.2,
+    minWidth: 0,
+    minHeight: 48,
+    fontSize: 14,
+    textAlign: 'right',
+    color: '#102D50',
+    borderWidth: 1,
+    borderColor: '#DCE3EC',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: '#F8FAFC',
+    includeFontPadding: true,
+  },
+
+  // Address Input
+  multilineInput: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+
+  // Save and Cancel Container
+  actions: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+
+  // Loading Screen
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: '#0D2545',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+
+  loadingText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    includeFontPadding: true,
+    textAlign: 'center',
+    width: '100%',
+  },
+
+  // BluBus Footer
+  footer: {
+    marginTop: 'auto',
+    paddingTop: 24,
+    paddingBottom: 12,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    width: '100%',
+  },
+
+  footerText: {
+    fontSize: 12,
+    color: '#CBD5E1',
+    textAlign: 'center',
+    includeFontPadding: true,
+    width: '100%',
+  },
+
+});
 function formatDate(val?: string) {
   if (!val) return '—';
   const d = new Date(val);

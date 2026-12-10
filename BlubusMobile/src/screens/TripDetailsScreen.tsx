@@ -1,6 +1,6 @@
 // /screens/TripDetailsScreen.tsx
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Platform, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/HomeStack';
 
@@ -52,42 +52,231 @@ export default function TripDetailsScreen({ route, navigation }: Props) {
 
 
   return (
-    <ScrollView contentContainerStyle={{ padding:16, backgroundColor:'#f1f5f9' }}>
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:16 }}>
-        <Text style={{ fontWeight:'800', fontSize:16, marginBottom:8 }}>
+  <View style={styles.container}>
+
+    {/* BluBus Header */}
+    <View style={styles.header}>
+      <Text style={styles.brand}>
+        BluBus
+      </Text>
+	  
+	  <Text style={styles.headerTitle}>
+		Trip Details
+	  </Text>
+
+      <Text style={styles.tagline}>
+        Your journey, our priority
+      </Text>
+    </View>
+
+    {/* Main Content */}
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.scrollContent}
+    >
+
+      {/* Trip Details Card */}
+      <View style={styles.card}>
+
+        <Text style={styles.serviceTitle}>
           {trip.service_no} • {trip.service_type}
         </Text>
 
-        <Text style={{ color:'#475569', marginBottom:8 }}>
+        <Text style={styles.routeText}>
           {trip.source_locn} → {trip.dest_locn}
         </Text>
 
-        <Text style={{ marginBottom:4 }}>
-          Departure: {formatISTDate(trip.departure_time)} {formatISTTime(trip.departure_time)}
-        </Text>
-        <Text style={{ marginBottom:4 }}>
-          Arrival: {formatISTDate(trip.arrival_time)} {formatISTTime(trip.arrival_time)}
+        <Text style={styles.detailText}>
+          Departure: {formatISTDate(trip.departure_time)}{' '}
+          {formatISTTime(trip.departure_time)}
         </Text>
 
-        <Text style={{ marginBottom:4 }}>
-          AC: {trip.ac_coach ? 'Yes' : 'No'} • Reg: {trip.reg_number}
+        <Text style={styles.detailText}>
+          Arrival: {formatISTDate(trip.arrival_time)}{' '}
+          {formatISTTime(trip.arrival_time)}
         </Text>
-        <Text style={{ marginBottom:4 }}>
+
+        <Text style={styles.detailText}>
+          AC: {String(trip.ac_coach).toUpperCase() === 'Y'
+		  ? 'Yes'
+		  : 'No'} • Reg: {trip.reg_number}
+        </Text>
+
+        <Text style={styles.detailText}>
           Seats: {trip.available_seats}/{trip.total_seats}
         </Text>
-        <Text style={{ marginBottom:4 }}>
+
+        <Text style={styles.detailText}>
           Vehicle: {trip.vehicle_make} {trip.vehicle_model}
         </Text>
 
-        <Text style={{ fontWeight:'800', marginTop:8 }}>Price: ₹ {trip.price}</Text>
+        <Text style={styles.priceText}>
+          Price: ₹ {trip.price}
+        </Text>
 
+        {/* Select Seats Button */}
         <TouchableOpacity
-          onPress={() => navigation.navigate('SeatLayout', { trip })}
-          style={{ marginTop:16, backgroundColor:'#0b73ff', borderRadius:10, padding:12, alignItems:'center' }}
+          onPress={() =>
+            navigation.navigate('SeatLayout', { trip })
+          }
+          style={styles.selectButton}
         >
-          <Text style={{ color:'#fff', fontWeight:'700', fontFamily:'Roboto-Bold', letterSpacing:0.2 }}>Select Seats</Text>
+          <Text style={styles.buttonText}>
+            Select Seats
+          </Text>
         </TouchableOpacity>
+
       </View>
+
+      {/* Footer */}
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>
+          © BluBus · Travel made simple
+        </Text>
+      </View>
+
     </ScrollView>
-  );
+  </View>
+);
 }
+
+const styles = StyleSheet.create({
+
+  container: {
+    flex: 1,
+    backgroundColor: '#0D2545',
+  },
+
+  header: {
+	  backgroundColor: '#FFFFFF',
+	  flexDirection: 'row',
+	  alignItems: 'center',
+	  justifyContent: 'space-between',
+	  paddingHorizontal: 10,
+	  paddingVertical: 14,
+	  width: '100%',
+	},
+
+	brand: {
+	  fontSize: 18,
+	  fontWeight: '700',
+	  color: '#102D50',
+	  flex: 1,
+	  includeFontPadding: true,
+	  textAlign: 'left',
+	},
+
+	headerTitle: {
+	  fontSize: 14,
+	  fontWeight: '700',
+	  color: '#102D50',
+	  flex: 1,
+	  includeFontPadding: true,
+	  textAlign: 'center',
+	},
+
+	tagline: {
+	  fontSize: 9,
+	  color: '#64748B',
+	  flex: 1,
+	  includeFontPadding: true,
+	  textAlign: 'right',
+	},
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#0D2545',
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+    padding: 16,
+  },
+
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 16,
+    width: '100%',
+  },
+
+  serviceTitle: {
+    fontWeight: '800',
+    fontSize: 16,
+    color: '#102D50',
+    marginBottom: 8,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 6,
+  },
+
+  routeText: {
+    color: '#102D50',
+    fontSize: 14,
+    marginBottom: 8,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 6,
+  },
+
+  detailText: {
+    color: '#475569',
+    fontSize: 14,
+    marginBottom: 4,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 6,
+  },
+
+  priceText: {
+    fontWeight: '800',
+    fontSize: 16,
+    color: '#102D50',
+    marginTop: 8,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 6,
+  },
+
+  selectButton: {
+    marginTop: 16,
+    backgroundColor: '#123B6D',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    minHeight: 48,
+  },
+
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 14,
+    fontFamily: Platform.OS === 'android'
+      ? 'sans-serif'
+      : undefined,
+    includeFontPadding: true,
+    width: '100%',
+    textAlign: 'center',
+    paddingHorizontal: 6,
+  },
+
+  footer: {
+    marginTop: 'auto',
+    paddingTop: 20,
+    paddingBottom: 8,
+    alignItems: 'center',
+    width: '100%',
+  },
+
+  footerText: {
+    fontSize: 12,
+    color: '#CBD5E1',
+    textAlign: 'center',
+    includeFontPadding: true,
+    width: '100%',
+    paddingHorizontal: 8,
+  },
+
+});

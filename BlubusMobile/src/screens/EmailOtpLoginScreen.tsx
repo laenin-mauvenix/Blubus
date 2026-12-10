@@ -81,9 +81,55 @@ export default function EmailOtpLoginScreen({ navigation }: Props) {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#f0f4f9', justifyContent: 'center', padding: 20 }}
+      style={{  flex: 1,
+		backgroundColor: '#0D2545' }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+	  <View
+		  style={{
+			backgroundColor: '#FFFFFF',
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'space-between',
+			paddingHorizontal: 16,
+			paddingVertical: 16,
+		  }}
+		>
+		  <Text
+			style={{
+			fontSize: 24,
+			fontWeight: '700',
+			fontFamily: 'sans-serif',
+			color: '#102D50',
+			includeFontPadding: true,
+			flexShrink: 0,
+			minWidth: 110,
+			paddingRight: 10,
+			textAlign: 'left',
+		  }}
+		  >
+			BluBus
+		  </Text>
+
+		  <Text
+			style={{
+			  fontSize: 11,
+			  color: '#64748B',
+			  flexShrink: 1,
+			  marginLeft: 12,
+			  textAlign: 'right',
+			}}
+		  >
+			Your journey, our priority
+		  </Text>
+		</View>
+	  <View
+	  style={{
+		flex: 1,
+		justifyContent: 'center',
+		padding: 20,
+	  }}
+	>
       <View style={{ backgroundColor: '#fff', borderRadius: 16, padding: 24, elevation: 3, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 6 }}>
         <Text style={{ fontSize: 22, fontWeight: '700', marginBottom: 16, textAlign: 'center', color: '#0b73ff' }}>
           Email OTP Login
@@ -126,18 +172,74 @@ export default function EmailOtpLoginScreen({ navigation }: Props) {
               style={{ borderWidth: 1, borderColor: '#d1d5db', borderRadius: 10, padding: 12, marginBottom: 14, backgroundColor: '#f9fafb' }}
             />
             {msg ? (
-              <Text style={{ color: msg.toLowerCase().includes('success') ? '#059669' : '#b91c1c', marginBottom: 10, fontWeight: '500' }}>
+              <Text style={{ color:
+				  msg.toLowerCase().includes('success') ||
+				  msg.toLowerCase().includes('otp sent')
+					? '#15803D'
+					: '#b91c1c', marginBottom: 10, fontWeight: '500' }}>
                 {msg}
               </Text>
             ) : null}
 
-            <TouchableOpacity onPress={verifyOtp} disabled={loading}
-              style={{ backgroundColor: '#0b73ff', padding: 14, borderRadius: 10, alignItems: 'center', shadowColor: '#0b73ff', shadowOpacity: 0.3, shadowRadius: 4 }}>
-              {loading ? <ActivityIndicator color="#fff"/> : <Text style={{ color:'#fff', fontWeight:'700', fontSize: 16 }}>Verify</Text>}
-            </TouchableOpacity>
+            <TouchableOpacity
+			  onPress={verifyOtp}
+			  disabled={loading}
+			  style={{
+				backgroundColor: '#123B6D',
+				padding: 14,
+				borderRadius: 10,
+				alignItems: 'center',
+				justifyContent: 'center',
+				shadowColor: '#123B6D',
+				shadowOpacity: 0.3,
+				shadowRadius: 4,
+			  }}
+			>
+			  {loading ? (
+				<ActivityIndicator color="#fff" />
+			  ) : (
+				<Text
+				  style={{
+					color: '#FFFFFF',
+					fontWeight: '700',
+					fontFamily: 'sans-serif',
+					fontSize: 16,
+					lineHeight: 24,
+					includeFontPadding: true,
+					width: '100%',
+					textAlign: 'center',
+					paddingHorizontal: 10,
+					flexShrink: 0,
+				  }}
+				>
+				  Verify
+				</Text>
+			  )}
+			</TouchableOpacity>
           </>
-        )}
+                )}
       </View>
+    </View>
+
+    {/* Footer */}
+    <View
+      style={{
+        paddingVertical: 20,
+        alignItems: 'center',
+      }}
+    >
+      <Text
+        style={{
+          fontSize: 12,
+          color: '#CBD5E1',
+          textAlign: 'center',
+          includeFontPadding: true,
+        }}
+      >
+        © BluBus · Travel made simple
+      </Text>
+    </View>
+
     </KeyboardAvoidingView>
   );
 }

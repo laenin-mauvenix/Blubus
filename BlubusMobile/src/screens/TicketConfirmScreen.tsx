@@ -309,190 +309,590 @@ const handleEmail = async () => {
 
 
   return (
-    
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	<ScrollView style={{ flex: 1, backgroundColor: '#f1f5f9' }} contentContainerStyle={{ padding: 16, gap: 12 }}>
+  <View
+    style={{
+      flex: 1,
+      backgroundColor: '#0D2545',
+    }}
+  >
+
+    {/* BluBus Header */}
+    <View
+      style={{
+        backgroundColor: '#FFFFFF',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        width: '100%',
+        minHeight: 54,
+      }}
+    >
+
+      <Text
+        style={{
+          fontSize: 20,
+          fontWeight: '700',
+          fontFamily:
+            Platform.OS === 'android'
+              ? 'sans-serif'
+              : undefined,
+          color: '#102D50',
+          includeFontPadding: true,
+          flexShrink: 0,
+          paddingRight: 8,
+          textAlign: 'left',
+        }}
+      >
+        BluBus
+      </Text>
+
+      <Text
+        style={{
+          fontSize: 10,
+          color: '#64748B',
+          flex: 1,
+          minWidth: 0,
+          textAlign: 'right',
+          includeFontPadding: true,
+          paddingLeft: 8,
+        }}
+      >
+        Your journey, our priority
+      </Text>
+
+    </View>
+
+    {/* Main Content */}
+    <ScrollView
+      style={{
+        flex: 1,
+        backgroundColor: '#0D2545',
+      }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        padding: 16,
+        gap: 12,
+      }}
+      showsVerticalScrollIndicator={true}
+    >
+
       {/* Trip Summary */}
-      <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12 }}>
-        <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 6 }}>Trip Summary</Text>
-        <Line label="Booking ID" value={String(booking_id)} />
-        <Line label="Source" value={trip.source_locn} />
-        <Line label="Departure Date" value={fmtDate(trip.departure_date || trip.departure_time)} />
-        <Line label="Departure Time" value={fmtTime(trip.departure_time)} />
-        <Line label="Service No" value={trip.service_no} />
-        <Line label="Service Type" value={trip.service_type} />
-        <Line label="AC Coach" value={trip.ac_coach} />
-        <Line label="Trip No" value={String(trip.trip_id)} />
-        <Line label="Booked Date/Time" value={fmtDT(new Date())} />
-        <Line label="Booking Status" value="Confirmed" />
-        <Line label="Destination" value={trip.dest_locn} />
-        <Line label="Arrival Date" value={fmtDate(trip.arrival_date || trip.arrival_time)} />
-        <Line label="Arrival Time" value={fmtTime(trip.arrival_time)} />
-        <Line label="Reg. Number" value={trip.reg_number} />
-        <Line label="Price per Seat" value={String(price_per_seat)} />
-        <Line label="Total Cost" value={String(total_cost)} />
-        <Line label="Vehicle" value={`${trip.vehicle_make} - ${trip.vehicle_model}`} />
+      <View
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: 12,
+          padding: 12,
+          width: '100%',
+        }}
+      >
+
+        <Text
+          style={{
+            fontWeight: '700',
+            fontSize: 16,
+            color: '#102D50',
+            marginBottom: 8,
+            width: '100%',
+            includeFontPadding: true,
+          }}
+        >
+          Trip Summary
+        </Text>
+
+        <Line
+          label="Booking ID"
+          value={String(booking_id)}
+        />
+
+        <Line
+          label="Source"
+          value={trip.source_locn}
+        />
+
+        <Line
+          label="Departure Date"
+          value={fmtDate(
+            trip.departure_date || trip.departure_time
+          )}
+        />
+
+        <Line
+          label="Departure Time"
+          value={fmtTime(trip.departure_time)}
+        />
+
+        <Line
+          label="Service No"
+          value={trip.service_no}
+        />
+
+        <Line
+          label="Service Type"
+          value={trip.service_type}
+        />
+
+        <Line
+          label="AC Coach"
+          value={trip.ac_coach}
+        />
+
+        <Line
+          label="Trip No"
+          value={String(trip.trip_id)}
+        />
+
+        <Line
+          label="Booked Date/Time"
+          value={fmtDT(new Date())}
+        />
+
+        <Line
+          label="Booking Status"
+          value="Confirmed"
+        />
+
+        <Line
+          label="Destination"
+          value={trip.dest_locn}
+        />
+
+        <Line
+          label="Arrival Date"
+          value={fmtDate(
+            trip.arrival_date || trip.arrival_time
+          )}
+        />
+
+        <Line
+          label="Arrival Time"
+          value={fmtTime(trip.arrival_time)}
+        />
+
+        <Line
+          label="Reg. Number"
+          value={trip.reg_number}
+        />
+
+        <Line
+          label="Price per Seat"
+          value={String(price_per_seat)}
+        />
+
+        <Line
+          label="Total Cost"
+          value={String(total_cost)}
+        />
+
+        <Line
+          label="Vehicle"
+          value={`${trip.vehicle_make} - ${trip.vehicle_model}`}
+        />
+
       </View>
 
-
       {/* Boarding and Dropping */}
-      <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12 }}>
-        <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 6 }}>Boarding / Dropping</Text>
-        <Line label="Boarding Point" value={contact.boarding_point} />
-        <Line label="Dropping Point" value={contact.dropping_point} />
+      <View
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: 12,
+          padding: 12,
+          width: '100%',
+        }}
+      >
+
+        <Text
+          style={{
+            fontWeight: '700',
+            fontSize: 16,
+            color: '#102D50',
+            marginBottom: 8,
+            width: '100%',
+            includeFontPadding: true,
+          }}
+        >
+          Boarding / Dropping
+        </Text>
+
+        <Line
+          label="Boarding Point"
+          value={contact.boarding_point}
+        />
+
+        <Line
+          label="Dropping Point"
+          value={contact.dropping_point}
+        />
+
       </View>
 
       {/* Contact Summary */}
-      <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 12 }}>
-        <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 6 }}>Contact Details</Text>
-        <Line label="Mobile" value={contact.mobile} />
-        <Line label="Email" value={contact.email} />
+      <View
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: 12,
+          padding: 12,
+          width: '100%',
+        }}
+      >
+
+        <Text
+          style={{
+            fontWeight: '700',
+            fontSize: 16,
+            color: '#102D50',
+            marginBottom: 8,
+            width: '100%',
+            includeFontPadding: true,
+          }}
+        >
+          Contact Details
+        </Text>
+
+        <Line
+          label="Mobile"
+          value={contact.mobile}
+        />
+
+        <Line
+          label="Email"
+          value={contact.email}
+        />
+
       </View>
 
       {/* Passengers */}
-      <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 0 }}>
+      <View
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: 12,
+          padding: 0,
+          width: '100%',
+        }}
+      >
+
         <View
           style={{
-            backgroundColor: '#0b73ff',
-            paddingVertical: 10,
+            backgroundColor: '#123B6D',
+            paddingVertical: 12,
             paddingHorizontal: 12,
             borderTopLeftRadius: 12,
             borderTopRightRadius: 12,
+            width: '100%',
           }}
         >
-          <Text style={{ color: '#fff', fontWeight: '700' }}>Passenger Details</Text>
+
+          <Text
+            style={{
+              color: '#FFFFFF',
+              fontWeight: '700',
+              fontSize: 16,
+              includeFontPadding: true,
+              width: '100%',
+              paddingRight: 4,
+            }}
+          >
+            Passenger Details
+          </Text>
+
         </View>
+
         {passengers.map((p: any, idx: number) => (
           <View
             key={`${p.ticket_id}-${p.seatNo}-${idx}`}
-            style={{ padding: 12, borderTopWidth: idx ? 1 : 0, borderColor: '#e9eef6' }}
+            style={{
+              padding: 12,
+              borderTopWidth: idx ? 1 : 0,
+              borderColor: '#DCE3EC',
+              width: '100%',
+            }}
           >
-            <Row label="Ticket ID" value={String(p.ticket_id)} />
-            <Row label="Passenger Name" value={p.fullName} />
-            <Row label="Seat No" value={String(p.seatNo)} />
-            <Row label="Age" value={String(p.age)} />
-            <Row label="Gender" value={p.gender} />
-            <Row label="Ticket Status" value="Confirmed" />
+
+            <Row
+              label="Ticket ID"
+              value={String(p.ticket_id)}
+            />
+
+            <Row
+              label="Passenger Name"
+              value={p.fullName}
+            />
+
+            <Row
+              label="Seat No"
+              value={String(p.seatNo)}
+            />
+
+            <Row
+              label="Age"
+              value={String(p.age)}
+            />
+
+            <Row
+              label="Gender"
+              value={p.gender}
+            />
+
+            <Row
+              label="Ticket Status"
+              value="Confirmed"
+            />
+
           </View>
         ))}
+
       </View>
 
-      {/* Actions */}
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      {/* Print and Email Buttons */}
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 10,
+          width: '100%',
+        }}
+      >
+
+        {/* Print Button */}
         <TouchableOpacity
           onPress={handlePrint}
-          style={{ backgroundColor: '#0b73ff', padding: 14, borderRadius: 12, alignItems: 'center', flex: 1 }}
+          style={{
+            backgroundColor: '#123B6D',
+            paddingVertical: 14,
+            paddingHorizontal: 10,
+            borderRadius: 12,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flex: 1,
+            minWidth: 0,
+            minHeight: 48,
+          }}
         >
+
           <Text
             style={{
-              color: '#fff',
+              color: '#FFFFFF',
               fontWeight: '700',
               fontSize: 16,
-              lineHeight: 20,
-              paddingRight: 2,
+              fontFamily:
+                Platform.OS === 'android'
+                  ? 'sans-serif'
+                  : undefined,
+              includeFontPadding: true,
+              width: '100%',
+              textAlign: 'center',
+              paddingHorizontal: 6,
             }}
           >
-            {'Print\u00A0'}
+            Print
           </Text>
+
         </TouchableOpacity>
 
+        {/* Email Button */}
         <TouchableOpacity
           onPress={handleEmail}
-          style={{ backgroundColor: '#0b73ff', padding: 14, borderRadius: 12, alignItems: 'center', flex: 1 }}
+          style={{
+            backgroundColor: '#123B6D',
+            paddingVertical: 14,
+            paddingHorizontal: 10,
+            borderRadius: 12,
+            alignItems: 'center',
+            justifyContent: 'center',
+            flex: 1,
+            minWidth: 0,
+            minHeight: 48,
+          }}
         >
+
           <Text
             style={{
-              color: '#fff',
+              color: '#FFFFFF',
               fontWeight: '700',
               fontSize: 16,
-              lineHeight: 20,
-              paddingRight: 2,
+              fontFamily:
+                Platform.OS === 'android'
+                  ? 'sans-serif'
+                  : undefined,
+              includeFontPadding: true,
+              width: '100%',
+              textAlign: 'center',
+              paddingHorizontal: 6,
             }}
           >
-            {'Email\u00A0'}
+            Email
           </Text>
+
         </TouchableOpacity>
+
       </View>
 
+      {/* Home Button */}
       <TouchableOpacity
         onPress={() => navigation.popToTop()}
-        style={{ backgroundColor: '#6c757d', padding: 14, borderRadius: 12, alignItems: 'center' }}
+        style={{
+          backgroundColor: '#475569',
+          paddingVertical: 14,
+          paddingHorizontal: 16,
+          borderRadius: 12,
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '100%',
+          minHeight: 48,
+        }}
       >
-        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16, lineHeight: 20, paddingRight: 2 }}>
-          {'Home\u00A0'}
+
+        <Text
+          style={{
+            color: '#FFFFFF',
+            fontWeight: '700',
+            fontSize: 16,
+            fontFamily:
+              Platform.OS === 'android'
+                ? 'sans-serif'
+                : undefined,
+            includeFontPadding: true,
+            width: '100%',
+            textAlign: 'center',
+            paddingHorizontal: 8,
+          }}
+        >
+          Home
         </Text>
+
       </TouchableOpacity>
+
+      {/* Footer */}
+      <View
+        style={{
+          marginTop: 'auto',
+          paddingVertical: 12,
+          paddingHorizontal: 8,
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
+
+        <Text
+          style={{
+            fontSize: 12,
+            color: '#CBD5E1',
+            textAlign: 'center',
+            includeFontPadding: true,
+            width: '100%',
+            paddingHorizontal: 8,
+          }}
+        >
+          © BluBus · Travel made simple
+        </Text>
+
+      </View>
+
     </ScrollView>
+
+  </View>
+);
+}
+
+
+/* Trip Summary, Boarding and Contact Rows */
+function Line({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        marginBottom: 6,
+        width: '100%',
+      }}
+    >
+
+      <Text
+        style={{
+          flex: 0.9,
+          minWidth: 0,
+          fontWeight: '700',
+          fontSize: 14,
+          color: '#102D50',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {label}:
+      </Text>
+
+      <Text
+        style={{
+          flex: 1.1,
+          minWidth: 0,
+          fontSize: 14,
+          color: '#475569',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {value ?? ''}
+      </Text>
+
+    </View>
   );
 }
 
-function Line({ label, value }: { label: string; value?: string }) {
+
+/* Passenger Details Rows */
+function Row({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string;
+}) {
   return (
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 6 }}>
-      <Text style={{ width: 140, fontWeight: '700' }}>{label}:</Text>
-      <Text style={{ flex: 1 }}>{value ?? ''}</Text>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 8,
+        marginBottom: 6,
+        width: '100%',
+      }}
+    >
+
+      <Text
+        style={{
+          flex: 0.9,
+          minWidth: 0,
+          fontWeight: '600',
+          fontSize: 14,
+          color: '#102D50',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {label}
+      </Text>
+
+      <Text
+        style={{
+          flex: 1.1,
+          minWidth: 0,
+          fontSize: 14,
+          color: '#475569',
+          includeFontPadding: true,
+          paddingRight: 4,
+        }}
+      >
+        {value ?? ''}
+      </Text>
+
     </View>
   );
 }
-function Row({ label, value }: { label: string; value?: string }) {
-  return (
-    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 4 }}>
-      <Text style={{ width: 140, fontWeight: '600', color: '#334155' }}>{label}</Text>
-      <Text style={{ flex: 1, color: '#111827' }}>{value ?? ''}</Text>
-    </View>
-  );
-}
+

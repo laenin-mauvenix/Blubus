@@ -1,6 +1,6 @@
 // /screens/TripsListScreen.tsx
-import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
-import { View, Text, ActivityIndicator, FlatList, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState, useMemo, useRef, useCallback} from 'react';
+import { View, Text, ActivityIndicator, FlatList, TouchableOpacity, Platform } from 'react-native';
 import axios from 'axios';
 import api from '../api/client';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -61,25 +61,57 @@ export default function TripsListScreen({ route, navigation }: Props) {
   }, [loadTrips]);
 
   const Header = useMemo(
-    () => (
-      <View
+  () => (
+    <View
+      style={{
+        padding: 12,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 12,
+        margin: 16,
+        marginBottom: 8,
+      }}
+    >
+      <Text
         style={{
-          padding: 12,
-          backgroundColor: '#fff',
-          borderRadius: 12,
-          margin: 16,
-          marginBottom: 8,
+          fontWeight: '700',
+          fontSize: 16,
+          marginBottom: 6,
+          color: '#102D50',
+          width: '100%',
+          includeFontPadding: true,
+          paddingRight: 6,
         }}
       >
-        <Text style={{ fontWeight: '700', fontSize: 16, marginBottom: 6 }}>Your Search</Text>
-        <Text>
-          {source} → {destination}
-        </Text>
-        <Text>Date: {travelDate}</Text>
-      </View>
-    ),
-    [source, destination, travelDate]
-  );
+        Your Search
+      </Text>
+
+      <Text
+        style={{
+          color: '#102D50',
+          fontSize: 14,
+          width: '100%',
+          includeFontPadding: true,
+          paddingRight: 6,
+        }}
+      >
+        {source} → {destination}
+      </Text>
+
+      <Text
+        style={{
+          color: '#475569',
+          fontSize: 14,
+          width: '100%',
+          includeFontPadding: true,
+          paddingRight: 6,
+        }}
+      >
+        Date: {travelDate}
+      </Text>
+    </View>
+  ),
+  [source, destination, travelDate]
+);
 
 
   const parseAsISTWallClock = (value: any): Date | null => {
@@ -149,83 +181,253 @@ export default function TripsListScreen({ route, navigation }: Props) {
           padding: 12,
           marginHorizontal: 16,
           marginVertical: 6,
+		  alignSelf: 'stretch',
         }}
         activeOpacity={0.85}
       >
-        {/* Row 1: Left (Service) | Right (Price) */}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, paddingRight: 8 }}>
-            <Text style={{ fontWeight: '700' }}>
-              {item.service_no} • {item.service_type}
-            </Text>
-          </View>
+        {/* Row 1: Service Number and Price */}
+		<View
+		  style={{
+			flexDirection: 'row',
+			alignItems: 'flex-start',
+			justifyContent: 'space-between',
+		  }}
+		>
+		  {/* Service Number */}
+		  <View
+			style={{
+			  flex: 3,
+			  minWidth: 0,
+			  paddingRight: 8,
+			}}
+		  >
+			<Text
+			  style={{
+				fontWeight: '700',
+				fontSize: 14,
+				color: '#102D50',
+				fontFamily: Platform.OS === 'android'
+				  ? 'sans-serif'
+				  : undefined,
+				width: '100%',
+				includeFontPadding: true,
+				paddingRight: 4,
+			  }}
+			>
+			  {item.service_no} • {item.service_type}
+			</Text>
+		  </View>
 
-          <View style={{ alignItems: 'flex-end', minWidth: 80 }}>
-            <Text
-              style={{
-                fontWeight: '800',
-                fontSize: 16,
-                fontFamily: 'Roboto-Bold',
-                lineHeight: 20,
-                paddingRight: 2,
-              }}
-            >
-              ₹ {String(item.price ?? '')}
-            </Text>
-          </View>
-        </View>
+		  {/* Ticket Price */}
+		  <View
+			style={{
+			  flex: 2,
+			  minWidth: 0,
+			}}
+		  >
+			<Text
+			  style={{
+				fontWeight: '800',
+				fontSize: 16,
+				color: '#123B6D',
+				fontFamily: Platform.OS === 'android'
+				  ? 'sans-serif'
+				  : undefined,
+				width: '100%',
+				textAlign: 'right',
+				includeFontPadding: true,
+				paddingRight: 6,
+			  }}
+			>
+			  ₹ {String(item.price ?? '')}
+			</Text>
+		  </View>
+		</View>
 
         {/* Row 2: Departure - Arrival */}
-        <View style={{ marginTop: 4 }}>
-          <Text style={{ color: '#475569' }}>
-            {formatHM(dDate)} - {formatHM(aDate)}
-          </Text>
-        </View>
+		<View style={{ marginTop: 4 }}>
+		  <Text
+			style={{
+			  color: '#475569',
+			  fontSize: 14,
+			  width: '100%',
+			  includeFontPadding: true,
+			  paddingRight: 6,
+			}}
+		  >
+			{formatHM(dDate)} - {formatHM(aDate)}
+		  </Text>
+		</View>
 
-        {/* Row 3: Duration and Seats */}
-        <View style={{ marginTop: 2 }}>
-          <Text style={{ color: '#475569' }}>
-            {duration}     •     Seats: {seatsAvail}
-          </Text>
-        </View>
+		{/* Row 3: Duration and Seats */}
+		<View style={{ marginTop: 2 }}>
+		  <Text
+			style={{
+			  color: '#475569',
+			  fontSize: 14,
+			  width: '100%',
+			  includeFontPadding: true,
+			  paddingRight: 6,
+			}}
+		  >
+			{duration}     •     Seats: {seatsAvail}
+		  </Text>
+		</View>
 
-        {/* Row 4: Vehicle & AC */}
-        <View style={{ marginTop: 2 }}>
-          <Text style={{ color: '#475569' }}>
-            {item.vehicle_make}   •     A/C:{' '}
-            {item.ac_coach && item.ac_coach.toString().toUpperCase() === 'Y' ? 'Yes' : 'No'}
-          </Text>
-        </View>
+		{/* Row 4: Vehicle & AC */}
+		<View style={{ marginTop: 2 }}>
+		  <Text
+			style={{
+			  color: '#475569',
+			  fontSize: 14,
+			  width: '100%',
+			  includeFontPadding: true,
+			  paddingRight: 6,
+			}}
+		  >
+			{item.vehicle_make}   •     A/C:{' '}
+			{item.ac_coach &&
+			item.ac_coach.toString().toUpperCase() === 'Y'
+			  ? 'Yes'
+			  : 'No'}
+		  </Text>
+		</View>
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#f1f5f9' }}>
-      {loading ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator />
-        </View>
-      ) : (
-        <FlatList
-          data={trips}
-          keyExtractor={(it) => String(it.trip_id ?? Math.random())}
-          renderItem={renderTrip}
-          ListHeaderComponent={Header}
-          ListEmptyComponent={
-            <Text style={{ textAlign: 'center', color: '#64748b', marginTop: 16 }}>
-              No trips found. Pull down to refresh.
-            </Text>
-          }
-          contentContainerStyle={{ paddingBottom: 12 }}
-          refreshing={refreshing}   // 👈 enables pull-to-refresh
-          onRefresh={onRefresh}     // 👈 handler
-        />
-      )}
+	  <View
+		style={{
+		  flex: 1,
+		  backgroundColor: '#0D2545',
+		}}
+	  >
+		{/* BluBus Header */}
+		<View
+		  style={{
+			backgroundColor: '#FFFFFF',
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'space-between',
+			paddingHorizontal: 16,
+			paddingVertical: 16,
+		  }}
+		>
+		  <Text
+			style={{
+			  fontSize: 24,
+			  fontWeight: '700',
+			  fontFamily: Platform.OS === 'android'
+				? 'sans-serif'
+				: undefined,
+			  color: '#102D50',
+			  includeFontPadding: true,
+			  flex: 1,
+			  paddingRight: 10,
+			  textAlign: 'left',
+			}}
+		  >
+			BluBus
+		  </Text>
 
-      {!!err && (
-        <Text style={{ color: 'red', textAlign: 'center', marginVertical: 8 }}>{err}</Text>
-      )}
-    </View>
-  );
+		  <Text
+			style={{
+			  fontSize: 11,
+			  color: '#64748B',
+			  flex: 1,
+			  textAlign: 'right',
+			  includeFontPadding: true,
+			  paddingRight: 4,
+			}}
+		  >
+			Your journey, our priority
+		  </Text>
+		</View>
+
+		{/* Main Content */}
+		{loading ? (
+		  <View
+			style={{
+			  flex: 1,
+			  alignItems: 'center',
+			  justifyContent: 'center',
+			}}
+		  >
+			<ActivityIndicator color="#FFFFFF" />
+		  </View>
+		) : (
+		  <FlatList
+			style={{
+			  flex: 1,
+			  backgroundColor: '#0D2545',
+			}}
+			data={trips}
+			keyExtractor={(it) =>
+			  String(it.trip_id ?? Math.random())
+			}
+			renderItem={renderTrip}
+			ListHeaderComponent={Header}
+			ListEmptyComponent={
+			  <Text
+				style={{
+				  textAlign: 'center',
+				  color: '#CBD5E1',
+				  marginTop: 16,
+				  paddingHorizontal: 16,
+				  includeFontPadding: true,
+				}}
+			  >
+				No trips found. Pull down to refresh.
+			  </Text>
+			}
+			contentContainerStyle={{
+			  flexGrow: 1,
+			  paddingBottom: 12,
+			}}
+			refreshing={refreshing}
+			onRefresh={onRefresh}
+		  />
+		)}
+
+		{/* Error Message */}
+		{!!err && (
+		  <Text
+			style={{
+			  color: '#FCA5A5',
+			  textAlign: 'center',
+			  marginVertical: 8,
+			  paddingHorizontal: 16,
+			  includeFontPadding: true,
+			}}
+		  >
+			{err}
+		  </Text>
+		)}
+
+		{/* Footer */}
+		<View
+		  style={{
+			backgroundColor: '#0D2545',
+			paddingVertical: 12,
+			paddingHorizontal: 16,
+			alignItems: 'center',
+			width: '100%',
+		  }}
+		>
+		  <Text
+			style={{
+			  fontSize: 12,
+			  color: '#CBD5E1',
+			  textAlign: 'center',
+			  includeFontPadding: true,
+			  width: '100%',
+			  paddingHorizontal: 8,
+			}}
+		  >
+			© BluBus · Travel made simple
+		  </Text>
+		</View>
+	  </View>
+	);
 }

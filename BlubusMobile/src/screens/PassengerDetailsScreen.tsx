@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Platform, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { HomeStackParamList } from '../navigation/HomeStack';
 import { Picker } from '@react-native-picker/picker';
@@ -146,102 +146,490 @@ export default function PassengerDetailsScreen({ route, navigation }: Props) {
   const droppingPoints = (Array.isArray(trip?.dropping_points) ? [...trip.dropping_points] : [])
     .sort((a: any, b: any) => Number(a?.seq) - Number(b?.seq));
 
-  return (
-    <ScrollView style={{ flex:1, backgroundColor:'#f1f5f9' }} contentContainerStyle={{ padding:16, gap:12 }}>
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Trip Details</Text>
-        <Text>Source: {trip.source_locn}</Text>
-        <Text>Destination: {trip.dest_locn}</Text>
-        <Text>Departure: {fmtDate(trip.departure_time)} • {fmtTime(trip.departure_time)}</Text>
-        <Text>Arrival: {fmtDate(trip.arrival_time)} • {fmtTime(trip.arrival_time)}</Text>
-        <Text>Service No: {trip.service_no}</Text>
-        <Text>Registration: {trip.reg_number}</Text>
-        <Text>Service Type: {trip.service_type} • AC: {trip.ac_coach}</Text>
-        <Text>Vehicle: {trip.vehicle_make} - {trip.vehicle_model}</Text>
-        <Text>Price per Seat: {trip.price}</Text>
+ return (
+  <View style={styles.container}>
+
+    {/* BluBus Header */}
+    {/* BluBus Header */}
+	<View style={styles.header}>
+      <Text style={styles.brand}>
+        BluBus
+      </Text>
+
+      <Text style={styles.tagline}>
+        Your journey, our priority
+      </Text>
+    </View>
+
+
+    {/* Main Content */}
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
+    >
+
+      {/* Trip Details */}
+      <View style={styles.card}>
+	    <Text style={styles.sectionTitle}>
+          Trip Details
+        </Text>
+
+        <Text style={styles.detailText}>
+          Source: {trip.source_locn}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Destination: {trip.dest_locn}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Departure: {fmtDate(trip.departure_time)} • {fmtTime(trip.departure_time)}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Arrival: {fmtDate(trip.arrival_time)} • {fmtTime(trip.arrival_time)}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Service No: {trip.service_no}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Registration: {trip.reg_number}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Service Type: {trip.service_type} • AC: {trip.ac_coach}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Vehicle: {trip.vehicle_make} - {trip.vehicle_model}
+        </Text>
+
+        <Text style={styles.detailText}>
+          Price per Seat: {trip.price}
+        </Text>
+
       </View>
 
-      {/* ✅ NEW: Boarding & Dropping dropdowns just above Contact, same Picker style as Gender */}
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Boarding / Dropping</Text>
+      {/* Boarding and Dropping */}
+      <View style={styles.card}>
 
-        <Text style={{ fontWeight:'600', marginBottom:6 }}>Boarding Point</Text>
-        <View style={{ borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 8, padding: 1, marginBottom: 10 }}>
-          <Picker selectedValue={boardingPoint || ''} onValueChange={(v) => setBoardingPoint(String(v || ''))}>
-            <Picker.Item label="Select Boarding Point" value="" />
+        <Text style={styles.sectionTitle}>
+          Boarding / Dropping
+        </Text>
+
+        <Text style={styles.label}>
+          Boarding Point
+        </Text>
+
+        <View style={[styles.pickerContainer, { marginBottom: 10 }]}>
+          <Picker
+            selectedValue={boardingPoint || ''}
+            onValueChange={(v) =>
+              setBoardingPoint(String(v || ''))
+            }
+            style={styles.picker}
+            dropdownIconColor="#64748B"
+          >
+            <Picker.Item
+              label="Select Boarding Point"
+              value=""
+            />
+
             {boardingPoints.map((bp: any, idx: number) => (
-              <Picker.Item key={`${bp.point}-${idx}`} label={String(bp.point)} value={String(bp.point)} />
+              <Picker.Item
+                key={`${bp.point}-${idx}`}
+                label={String(bp.point)}
+                value={String(bp.point)}
+              />
             ))}
           </Picker>
         </View>
 
-        <Text style={{ fontWeight:'600', marginBottom:6 }}>Dropping Point</Text>
-        <View style={{ borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 8, padding: 1 }}>
-          <Picker selectedValue={droppingPoint || ''} onValueChange={(v) => setDroppingPoint(String(v || ''))}>
-            <Picker.Item label="Select Dropping Point" value="" />
+        <Text style={styles.label}>
+          Dropping Point
+        </Text>
+
+        <View style={styles.pickerContainer}>
+          <Picker
+            selectedValue={droppingPoint || ''}
+            onValueChange={(v) =>
+              setDroppingPoint(String(v || ''))
+            }
+            style={styles.picker}
+            dropdownIconColor="#64748B"
+          >
+            <Picker.Item
+              label="Select Dropping Point"
+              value=""
+            />
+
             {droppingPoints.map((dp: any, idx: number) => (
-              <Picker.Item key={`${dp.point}-${idx}`} label={String(dp.point)} value={String(dp.point)} />
+              <Picker.Item
+                key={`${dp.point}-${idx}`}
+                label={String(dp.point)}
+                value={String(dp.point)}
+              />
             ))}
           </Picker>
         </View>
+
       </View>
 
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Contact</Text>
-        <Text style={{ fontWeight:'600' }}>Mobile</Text>
+      {/* Contact Details */}
+      <View style={styles.card}>
+
+        <Text style={styles.sectionTitle}>
+          Contact
+        </Text>
+
+        <Text style={styles.label}>
+          Mobile
+        </Text>
+
         <TextInput
           value={contact.mobile}
-          onChangeText={(v)=>setContact(prev=>({...prev, mobile:v}))}
+          onChangeText={(v) =>
+            setContact(prev => ({
+              ...prev,
+              mobile: v,
+            }))
+          }
           keyboardType="number-pad"
           placeholder="Enter mobile"
-          style={{ borderWidth:1, borderColor:'#cbd5e1', borderRadius:8, padding:10, marginBottom:10 }}
+          placeholderTextColor="#64748B"
+          style={[styles.input, { marginBottom: 10 }]}
         />
-        <Text style={{ fontWeight:'600' }}>Email</Text>
+
+        <Text style={styles.label}>
+          Email
+        </Text>
+
         <TextInput
           value={contact.email}
-          onChangeText={(v)=>setContact(prev=>({...prev, email:v}))}
+          onChangeText={(v) =>
+            setContact(prev => ({
+              ...prev,
+              email: v,
+            }))
+          }
           keyboardType="email-address"
           placeholder="Enter email"
+          placeholderTextColor="#64748B"
           autoCapitalize="none"
-          style={{ borderWidth:1, borderColor:'#cbd5e1', borderRadius:8, padding:10 }}
+          style={styles.input}
         />
+
       </View>
 
-      <View style={{ backgroundColor:'#fff', borderRadius:12, padding:12 }}>
-        <Text style={{ fontWeight:'700', fontSize:16, marginBottom:6 }}>Passengers</Text>
-        {passengers.map((p, idx)=>(
-          <View key={p.seatNo} style={{ borderTopWidth: idx?1:0, borderColor:'#e5e7eb', paddingTop: idx?12:0, marginTop: idx?12:0 }}>
-            <Text style={{ marginBottom:8, fontWeight:'600' }}>Seat {p.seatNo}</Text>
+      {/* Passenger Details */}
+      <View style={styles.card}>
+
+        <Text style={styles.sectionTitle}>
+          Passengers
+        </Text>
+
+        {passengers.map((p, idx) => (
+          <View
+            key={p.seatNo}
+            style={{
+              borderTopWidth: idx ? 1 : 0,
+              borderColor: '#DCE3EC',
+              paddingTop: idx ? 12 : 0,
+              marginTop: idx ? 12 : 0,
+              width: '100%',
+            }}
+          >
+
+            <Text style={styles.seatLabel}>
+              Seat {p.seatNo}
+            </Text>
+
             <TextInput
               value={p.fullName}
-              onChangeText={(v)=>updatePassenger(idx,'fullName',v)}
+              onChangeText={(v) =>
+                updatePassenger(idx, 'fullName', v)
+              }
               placeholder="Full Name"
-              style={{ borderWidth:1, borderColor:'#cbd5e1', borderRadius:8, padding:10, marginBottom:8 }}
+              placeholderTextColor="#64748B"
+              style={[styles.input, { marginBottom: 8 }]}
             />
+
             <TextInput
               value={p.age}
-              onChangeText={(v)=>updatePassenger(idx,'age',v)}
+              onChangeText={(v) =>
+                updatePassenger(idx, 'age', v)
+              }
               placeholder="Age"
+              placeholderTextColor="#64748B"
               keyboardType="number-pad"
-              style={{ borderWidth:1, borderColor:'#cbd5e1', borderRadius:8, padding:10, marginBottom:8 }}
+              style={[styles.input, { marginBottom: 8 }]}
             />
-            <View style={{ borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 8, padding: 1, marginBottom: 8 }}>
-              <Picker selectedValue={p.gender || ''} onValueChange={(v) => updatePassenger(idx, 'gender', v)}>
+
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={p.gender || ''}
+                onValueChange={(v) =>
+                  updatePassenger(idx, 'gender', v)
+                }
+                style={styles.picker}
+                dropdownIconColor="#64748B"
+              >
                 <Picker.Item label="Select Gender" value="" />
                 <Picker.Item label="Male" value="Male" />
                 <Picker.Item label="Female" value="Female" />
                 <Picker.Item label="Other" value="Other" />
               </Picker>
             </View>
+
           </View>
         ))}
+
       </View>
 
-      <TouchableOpacity onPress={submit} style={{ backgroundColor:'#0b73ff', padding:14, borderRadius:12, alignItems:'center' }}>
-        <Text style={{ color:'#fff', fontWeight:'700', fontSize:16, fontFamily:'Roboto-Bold', lineHeight:20, paddingRight:2 }}>
+      {/* Next Button */}
+      <TouchableOpacity
+        onPress={submit}
+        style={styles.nextButton}
+      >
+        <Text style={styles.buttonText}>
           Next
         </Text>
       </TouchableOpacity>
+
+      {/* Footer */}
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>
+          © BluBus · Travel made simple
+        </Text>
+      </View>
+
     </ScrollView>
-  );
+
+  </View>
+);
 }
+
+
+const styles = StyleSheet.create({
+
+  container: {
+    flex: 1,
+    backgroundColor: '#0D2545',
+  },
+
+  header: {
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    width: '100%',
+  },
+
+	  headerLeft: {
+	  flex: 1,
+	  minWidth: 0,
+	  paddingRight: 4,
+	},
+
+	headerCenter: {
+	  flex: 1,
+	  minWidth: 0,
+	  paddingHorizontal: 2,
+	},
+
+	headerRight: {
+	  flex: 1,
+	  minWidth: 0,
+	  paddingLeft: 4,
+	},
+
+	brand: {
+    fontSize: 24,
+    fontWeight: '700',
+    fontFamily:
+      Platform.OS === 'android'
+        ? 'sans-serif'
+        : undefined,
+    color: '#102D50',
+    includeFontPadding: true,
+    flex: 1,
+    minWidth: 0,
+    paddingRight: 10,
+    textAlign: 'left',
+  },
+
+	headerTitle: {
+	  fontSize: 14,
+	  fontWeight: '700',
+	  fontFamily: Platform.OS === 'android'
+		? 'sans-serif'
+		: undefined,
+	  color: '#102D50',
+	  includeFontPadding: true,
+	  width: '100%',
+	  textAlign: 'center',
+	},
+
+	tagline: {
+    fontSize: 11,
+    color: '#64748B',
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'right',
+    includeFontPadding: true,
+    paddingRight: 4,
+  },
+
+  scrollView: {
+    flex: 1,
+    backgroundColor: '#0D2545',
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+    padding: 16,
+    gap: 12,
+  },
+
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 12,
+    width: '100%',
+  },
+
+  tripTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#102D50',
+    textAlign: 'center',
+    width: '100%',
+    includeFontPadding: true,
+    paddingHorizontal: 6,
+    marginBottom: 8,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: '#DCE3EC',
+    marginBottom: 10,
+    width: '100%',
+  },
+
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#102D50',
+    marginBottom: 8,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 6,
+  },
+
+  detailText: {
+    fontSize: 14,
+    color: '#475569',
+    marginBottom: 3,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 6,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#102D50',
+    marginBottom: 6,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 4,
+  },
+
+  input: {
+    backgroundColor: '#F3F6FA',
+    borderWidth: 1,
+    borderColor: '#DCE3EC',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: '#102D50',
+    fontSize: 14,
+    width: '100%',
+    minHeight: 48,
+    includeFontPadding: true,
+  },
+
+  pickerContainer: {
+    backgroundColor: '#F3F6FA',
+    borderWidth: 1,
+    borderColor: '#DCE3EC',
+    borderRadius: 8,
+    padding: 1,
+    width: '100%',
+    minHeight: 52,
+    justifyContent: 'center',
+  },
+
+  picker: {
+    width: '100%',
+    color: '#102D50',
+  },
+
+  seatLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#102D50',
+    marginBottom: 8,
+    width: '100%',
+    includeFontPadding: true,
+    paddingRight: 6,
+  },
+
+  nextButton: {
+    backgroundColor: '#123B6D',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    minHeight: 48,
+  },
+
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 16,
+    fontFamily:
+      Platform.OS === 'android'
+        ? 'sans-serif'
+        : undefined,
+    includeFontPadding: true,
+    width: '100%',
+    textAlign: 'center',
+    paddingHorizontal: 8,
+  },
+
+  footer: {
+    marginTop: 'auto',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    width: '100%',
+  },
+
+  footerText: {
+    fontSize: 12,
+    color: '#CBD5E1',
+    textAlign: 'center',
+    includeFontPadding: true,
+    width: '100%',
+    paddingHorizontal: 8,
+  },
+
+});
